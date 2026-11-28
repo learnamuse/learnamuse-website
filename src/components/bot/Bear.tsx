@@ -13,23 +13,17 @@ export const BEAR_POSES = {
     height: 1248,
     alt: "خرس سبز لرناموز با هدست، دست تکان می‌دهد و سلام می‌کند",
   },
-  phone: {
-    src: "/images/bot/bear-phone.png",
-    width: 1029,
+  idle: {
+    src: "/images/bot/bear-idle.png",
+    width: 854,
     height: 1248,
-    alt: "خرس سبز لرناموز گوشی‌ای را نشان می‌دهد که گفتگو با ربات روی آن باز است",
+    alt: "خرس سبز لرناموز با هدست ایستاده و به شما لبخند می‌زند",
   },
   point: {
     src: "/images/bot/bear-point.png",
     width: 932,
     height: 1248,
     alt: "خرس سبز لرناموز با دست به کناری اشاره می‌کند",
-  },
-  celebrate: {
-    src: "/images/bot/bear-celebrate.png",
-    width: 1258,
-    height: 1248,
-    alt: "خرس سبز لرناموز با خوشحالی یک گواهی پایان دوره را بالا گرفته است",
   },
 } as const;
 

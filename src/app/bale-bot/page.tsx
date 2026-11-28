@@ -260,7 +260,7 @@ export default function BaleBotPage() {
                   <ArrowForward className="size-4" />
                 </Link>
               </div>
-              <Bear pose="celebrate" slow sizes="(min-width: 1024px) 400px, 72vw" className="mx-auto w-[72%] max-w-[22rem] lg:w-full" />
+              <Bear pose="point" slow sizes="(min-width: 1024px) 400px, 72vw" className="mx-auto w-[72%] max-w-[22rem] lg:w-full" />
             </div>
           </Reveal>
         </div>
@@ -367,7 +367,7 @@ export default function BaleBotPage() {
                   </Link>
                 </div>
               </div>
-              <Bear pose="phone" sizes="(min-width: 1024px) 320px, 220px" className="mx-auto w-[13.5rem] sm:w-[16rem] lg:w-[19rem]" />
+              <Bear pose="idle" sizes="(min-width: 1024px) 320px, 220px" className="mx-auto w-[13.5rem] sm:w-[16rem] lg:w-[19rem]" />
             </div>
           </Reveal>
         </div>
