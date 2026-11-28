@@ -9,7 +9,7 @@ import styles from "./bot.module.css";
 export const BEAR_POSES = {
   wave: {
     src: "/images/bot/bear-wave.png",
-    width: 977,
+    width: 950,
     height: 1248,
     alt: "خرس سبز لرناموز با هدست، دست تکان می‌دهد و سلام می‌کند",
   },
@@ -21,7 +21,7 @@ export const BEAR_POSES = {
   },
   point: {
     src: "/images/bot/bear-point.png",
-    width: 953,
+    width: 932,
     height: 1248,
     alt: "خرس سبز لرناموز با دست به کناری اشاره می‌کند",
   },
