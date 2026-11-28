@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { pages, site, getCourse, getCertificates, courseRoute } from "@/lib/content";
+import { pages, site } from "@/lib/content";
 import { ogBase } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/url";
-import { container, btnPrimary, btnSecondary, eyebrow, cardLift } from "@/components/ui/styles";
+import { container, btnPrimary, btnSecondary, eyebrow } from "@/components/ui/styles";
 import { Diamond, DiamondRule } from "@/components/ui/Diamond";
-import { faDigits, faNumber } from "@/components/ui/format";
 import { NumberBadge } from "@/components/ui/NumberBadge";
-import { ArrowForward, ShieldCheck, Users, Sparkles, Clock, School } from "@/components/ui/icons";
+import { ArrowForward, ShieldCheck } from "@/components/ui/icons";
 import { VerifyForm } from "@/components/certificates/VerifyForm";
-import { Bear } from "@/components/bot/Bear";
-import { BaleIcon } from "@/components/contact/BaleIcon";
 import { Reveal, Stagger } from "@/components/motion/Reveal";
-import { CountUp } from "@/components/motion/CountUp";
 import { FeatureVideo } from "@/components/home/FeatureVideo";
+import { BotShowcase } from "@/components/home/BotShowcase";
 
 export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl("/") },
@@ -29,8 +26,6 @@ export const metadata: Metadata = {
 
 export default function Home() {
   const { hero, features } = pages.home;
-  const course = getCourse("aitoolbox");
-  const graduates = course ? getCertificates(course.slug) : [];
 
   return (
     <>
@@ -58,10 +53,11 @@ export default function Home() {
           {/* blend the photo's lower edge into the page white */}
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-b from-white/0 to-white" />
         </div>
-        {/* soft white halo behind the copy so it reads cleanly over any part of the photo */}
+        {/* soft white halo behind the copy so it reads cleanly over any part of the photo; its top is
+            masked out so the halo has no visible edge across the notebook and pen */}
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 -z-10 h-[62%] bg-[radial-gradient(ellipse_60%_70%_at_50%_60%,white_40%,rgb(255_255_255/0)_100%)]"
+          className="absolute inset-x-0 bottom-0 -z-10 h-[62%] bg-[radial-gradient(ellipse_60%_70%_at_50%_60%,white_40%,rgb(255_255_255/0)_100%)] [mask-image:linear-gradient(to_bottom,transparent,#000_35%)]"
         />
 
         <div
@@ -95,47 +91,6 @@ export default function Home() {
               استعلام گواهی
             </Link>
           </div>
-          {course && (
-            <Link
-              href={courseRoute(course.slug)}
-              className={`mt-10 inline-flex items-center gap-3 rounded-2xl border border-line bg-white p-2.5 pe-5 text-start shadow-card hover:border-brand ${cardLift}`}
-            >
-              <Image src={course.badge} alt="" width={250} height={250} sizes="48px" className="size-11" />
-              <span className="text-sm leading-6">
-                <span className="block font-black text-ink">{faNumber(graduates.length)} گواهی صادرشده</span>
-                <span className="block text-ink-2">کارگاه جعبه‌ابزار هوش‌مصنوعی</span>
-              </span>
-            </Link>
-          )}
-        </div>
-      </section>
-
-      {/* ------------------------------------------------------------ Bale bot band */}
-      <section aria-labelledby="bot-band-title" className="pt-4 sm:pt-8">
-        <div className={container}>
-          <Reveal className="relative grid grid-cols-1 items-center gap-6 overflow-hidden rounded-[2rem] bg-brand-soft p-6 ring-1 ring-brand/25 sm:p-10 md:grid-cols-[1fr_auto]">
-            <div>
-              <p className={eyebrow}>ربات لرناموز در بله</p>
-              <h2 id="bot-band-title" className="mt-3 text-2xl font-black leading-tight text-ink sm:text-3xl">
-                ثبت‌نام، کلاس، پرداخت و تکلیف؛ همه در یک گفتگو
-              </h2>
-              <p className="mt-3 max-w-xl leading-8 text-ink-2">
-                بدون نصب برنامهٔ جدید، از داخل پیام‌رسان بله کلاس بگیرید، برنامه‌تان را ببینید و گواهی پایان دوره دریافت کنید.
-              </p>
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a href={site.contact.bale} target="_blank" rel="noopener noreferrer" className={btnPrimary}>
-                  <BaleIcon className="size-5" />
-                  شروع گفتگو با ربات
-                  <span className="sr-only">(در پنجرهٔ جدید باز می‌شود)</span>
-                </a>
-                <Link href="/bale-bot/" className={btnSecondary}>
-                  بیشتر بدانید
-                  <ArrowForward className="size-4" />
-                </Link>
-              </div>
-            </div>
-            <Bear pose="point" sizes="(min-width: 768px) 200px, 160px" className="mx-auto w-40 md:w-52" decorative />
-          </Reveal>
         </div>
       </section>
 
@@ -202,84 +157,8 @@ export default function Home() {
         </ol>
       </section>
 
-      {/* ------------------------------------------------------- AI Toolbox */}
-      {course && (
-        <section aria-labelledby="toolbox-title" className="py-4 sm:py-8">
-          <div className={container}>
-            <Reveal className="relative overflow-hidden rounded-[2rem] bg-brand-soft px-6 py-12 ring-1 ring-brand/25 sm:px-12 sm:py-16">
-              <div className="motif-lattice absolute inset-0 opacity-25" aria-hidden="true" />
-              <Diamond className="pointer-events-none absolute -bottom-10 start-1/3 size-28 text-secondary opacity-25" />
-              <div className="relative grid gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-                <div>
-                  <p className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1 text-sm font-bold text-brand-strong ring-1 ring-brand/25">
-                    <Sparkles className="size-4" />
-                    کارگاه برگزارشده
-                  </p>
-                  <h2 id="toolbox-title" className="mt-5 text-3xl font-black leading-tight text-ink sm:text-4xl">
-                    {course.titleFa}
-                  </h2>
-                  <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-2">
-                    <School className="size-5 shrink-0 text-brand-strong" />
-                    {course.partnerLabel}
-                    <span aria-hidden="true">·</span>
-                    {faDigits(course.heldOnFa)}
-                  </p>
-                  <p className="mt-6 max-w-xl leading-8 text-ink-2">
-                    یک کارگاه عملی برای آموزگاران: آشنایی و کار با ابزارهای هوش مصنوعی برای ساختن محتوای آموزشی تعاملی
-                    و بهتر کردن روش‌های تدریس.
-                  </p>
-
-                  <Stagger as="dl" step={90} className="mt-8 grid grid-cols-3 gap-3 sm:max-w-md">
-                    {[
-                      { icon: Users, value: graduates.length, label: "دانش‌آموخته" },
-                      { icon: Sparkles, value: course.tools.length, label: "ابزار هوش مصنوعی" },
-                      { icon: Clock, value: course.durationHours, label: "ساعت آموزش" },
-                    ].map((s) => (
-                      <div key={s.label} className="rounded-2xl bg-white p-3 text-center shadow-card ring-1 ring-brand/15 sm:p-4">
-                        <dt className="sr-only">{s.label}</dt>
-                        <dd>
-                          <s.icon className="mx-auto size-5 text-brand-strong" />
-                          <CountUp value={s.value} className="mt-2 text-3xl font-black text-ink" />
-                          <span className="mt-1 block text-xs text-ink-2 sm:text-sm" aria-hidden="true">
-                            {s.label}
-                          </span>
-                        </dd>
-                      </div>
-                    ))}
-                  </Stagger>
-
-                  <Link
-                    href={courseRoute(course.slug)}
-                    className={`${btnPrimary} mt-8`}
-                  >
-                    دانش‌آموختگان و گواهی‌ها
-                    <ArrowForward className="size-4" />
-                  </Link>
-                </div>
-
-                <div>
-                  <h3 className="mb-4 text-sm font-bold text-ink-2">ابزارهایی که با آن‌ها کار کردیم</h3>
-                  <Stagger as="ul" variant="pop" step={45} max={11} className="grid grid-cols-4 gap-2 sm:gap-3">
-                    {course.tools.map((t) => (
-                      <li
-                        key={t.name}
-                        className="flex flex-col items-center gap-2 rounded-2xl bg-white px-1 py-2.5 text-center ring-1 ring-brand/15 sm:p-3"
-                      >
-                        <span className="flex size-11 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-line sm:size-12">
-                          <Image src={t.logo} alt="" width={64} height={64} sizes="48px" className="size-full object-contain" />
-                        </span>
-                        <span lang="en" dir="ltr" className="text-[0.7rem] leading-tight break-words text-ink-2 sm:text-xs">
-                          {t.name}
-                        </span>
-                      </li>
-                    ))}
-                  </Stagger>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-      )}
+      {/* --------------------------------------------------------- Bale bot */}
+      <BotShowcase />
 
       {/* ---------------------------------------------------- Verify a cert */}
       <section aria-labelledby="verify-title" className="py-16 sm:py-24">

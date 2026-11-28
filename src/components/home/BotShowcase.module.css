@@ -1,0 +1,122 @@
+/*
+ * Motion for the home-page bot showcase. Decorative only; everything is static under
+ * prefers-reduced-motion. Scroll-linked parts are compositor-only (transform/opacity) and fall
+ * back to the shared reveal system where scroll timelines are unsupported.
+ */
+
+/* ------------------------------------------------ glow behind the phone: slow breathing */
+.glow {
+  background: radial-gradient(closest-side, rgb(128 209 65 / 0.32), rgb(95 143 255 / 0.12) 60%, transparent);
+  filter: blur(10px);
+}
+
+/* ------------------------------------------------ card positions (physical, around the phone) */
+/* two cards in the free space beside the phone (above the bear), one over the empty composer */
+.noteA {
+  top: 5%;
+  left: -7%;
+}
+.noteB {
+  top: 27%;
+  left: -10%;
+}
+.noteC {
+  bottom: 3%;
+  right: -5%;
+}
+
+/* hand-drawn underline under "در بله" (drawn on scroll, see below; fully drawn elsewhere) */
+.underline path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .glow {
+    animation: glow-breathe 7s ease-in-out infinite;
+  }
+
+  /* each card bobs gently on its own phase (delay set inline) */
+  .bob {
+    animation: note-bob 6.5s ease-in-out infinite;
+    will-change: transform;
+  }
+}
+
+@keyframes glow-breathe {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+@keyframes note-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -9px, 0) rotate(-0.6deg);
+  }
+}
+@keyframes underline-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ------------------------------------------------ scroll-linked: stage lifts, cards drift */
+@keyframes stage-lift {
+  from {
+    transform: perspective(1200px) translate3d(0, 70px, 0) rotateX(14deg) scale(0.92);
+  }
+  to {
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+@keyframes note-drift {
+  from {
+    translate: 0 var(--drift, 40px);
+  }
+  to {
+    translate: 0 calc(var(--drift, 40px) * -1);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .stage {
+      transform-origin: 50% 100%;
+      animation: stage-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+    .note {
+      animation: note-drift linear both;
+      animation-timeline: view();
+      animation-range: cover;
+    }
+    .noteA {
+      --drift: 34px;
+    }
+    .noteB {
+      --drift: 60px;
+    }
+    .noteC {
+      --drift: 22px;
+    }
+    /* the underline under "در بله" draws itself as the heading scrolls up */
+    .underline path {
+      animation: underline-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 80% cover 40%;
+    }
+  }
+}

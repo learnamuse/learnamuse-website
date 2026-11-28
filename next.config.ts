@@ -25,6 +25,9 @@ const nextConfig: NextConfig = {
   turbopack: {
     rules: {
       "*.css": {
+        // Skip CSS modules: re-emitting them `as: "*.css"` turns them into global CSS, so every
+        // `styles.x` import resolved to undefined (bot bear bob, chat motion, home showcase).
+        condition: { not: { path: /\.module\.css$/ } },
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",
       },
