@@ -264,3 +264,35 @@ body {
     page: certificate;
   }
 }
+
+/*
+ * Home feature stages (lg+): the clip sits on one side and its edges fade into the page white,
+ * so the light-grey studio background has no visible border and the copy can overlap the faded
+ * inner edge. `--left`/`--right` are physical sides (the mask gradients are physical too).
+ */
+@media (min-width: 64rem) {
+  .feature-stage-media .feature-stage-video {
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+  .feature-stage-media--left .feature-stage-video {
+    left: 0;
+    right: auto;
+    -webkit-mask-image:
+      linear-gradient(to right, #000 78%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+    mask-image:
+      linear-gradient(to right, #000 78%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+  }
+  .feature-stage-media--right .feature-stage-video {
+    right: 0;
+    left: auto;
+    -webkit-mask-image:
+      linear-gradient(to left, #000 78%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+    mask-image:
+      linear-gradient(to left, #000 78%, transparent),
+      linear-gradient(to bottom, transparent, #000 14%, #000 84%, transparent);
+  }
+}

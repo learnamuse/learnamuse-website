@@ -30,7 +30,18 @@ export const SiteSchema = z.object({
   social: z.array(z.object({ label: z.string(), href: z.string().url() })),
 });
 
-const Feature = z.object({ title: z.string(), body: z.string(), image: imagePath.nullable() });
+const Feature = z.object({
+  title: z.string(),
+  body: z.string(),
+  image: imagePath.nullable(),
+  /** Silent looping clip shown full-bleed behind the text (takes precedence over `image`). */
+  video: z
+    .object({
+      src: z.string().regex(/^\/media\/.+\.mp4$/),
+      poster: z.string().regex(/^\/media\/.+\.(jpe?g|png|webp)$/),
+    })
+    .optional(),
+});
 
 export const PagesSchema = z.object({
   home: z.object({

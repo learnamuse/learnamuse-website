@@ -14,6 +14,7 @@ import { Bear } from "@/components/bot/Bear";
 import { BaleIcon } from "@/components/contact/BaleIcon";
 import { Reveal, Stagger } from "@/components/motion/Reveal";
 import { CountUp } from "@/components/motion/CountUp";
+import { FeatureVideo } from "@/components/home/FeatureVideo";
 
 export const metadata: Metadata = {
   alternates: { canonical: absoluteUrl("/") },
@@ -24,13 +25,6 @@ export const metadata: Metadata = {
     description: site.tagline,
     images: [{ url: absoluteUrl(pages.home.hero.image), width: 1920, height: 1282 }],
   },
-};
-
-/** Intrinsic sizes of the feature photos (aspect ratio only; they're cropped to 4:3). */
-const IMAGE_DIMS: Record<string, [number, number]> = {
-  "/images/2025/01/pexels-tara-winstead-8386139_2.jpg": [1920, 1280],
-  "/images/2025/01/3535.jpg": [1024, 1024],
-  "/images/2025/01/werwer.jpg": [1024, 1024],
 };
 
 export default function Home() {
@@ -156,39 +150,56 @@ export default function Home() {
             <p className="mt-4 leading-8 text-ink-2">سه ایده‌ای که پشت هر کاری است که در لرناموز انجام می‌دیم.</p>
           </Reveal>
 
-          <ol className="mt-14 space-y-16 sm:mt-20 sm:space-y-24">
-            {features.map((f, i) => (
-              <li key={f.title} className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-                {/* RTL: the first column is on the right. Each half slides in from its own side. */}
-                <Reveal variant={i % 2 === 1 ? "end" : "start"} className={i % 2 === 1 ? "md:order-2" : ""}>
-                  {f.image ? (
-                    <div className="overflow-hidden rounded-card border border-line bg-surface p-2 shadow-card">
-                      <Image
-                        src={f.image}
-                        alt=""
-                        width={IMAGE_DIMS[f.image]?.[0] ?? 1200}
-                        height={IMAGE_DIMS[f.image]?.[1] ?? 900}
-                        sizes="(min-width: 768px) 45vw, 92vw"
-                        className="aspect-[4/3] w-full rounded-[calc(var(--radius)-0.4rem)] object-cover"
-                      />
-                    </div>
-                  ) : (
-                    <MotifArt />
-                  )}
-                </Reveal>
-                <Reveal variant={i % 2 === 1 ? "start" : "end"} delay={120}>
-                  <div className="flex items-center gap-4" aria-hidden="true">
-                    <NumberBadge value={i + 1} size="lg" />
-                    {/* RTL: the rule starts at the badge (right) and fades out to the left. */}
-                    <span className="h-0.5 flex-1 rounded-full bg-linear-to-l from-brand/60 via-line to-transparent" />
-                  </div>
-                  <h3 className="mt-5 text-2xl font-black text-ink sm:text-3xl">{f.title}</h3>
-                  <p className="mt-4 text-base leading-8 text-ink-2 sm:text-lg sm:leading-9">{f.body}</p>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
         </div>
+
+        {/*
+         * Apple-style stages: each idea is a large silent looping video with the copy laid over it.
+         * lg+: the clip fills about two thirds of the width on alternating sides; its edges are
+         * masked into the page white (see .feature-stage-media--left/--right in globals.css) and
+         * the copy sits over the faded inner edge, clear of the characters. Below lg the clip is
+         * full-bleed (4:3 on phones) and opens from an inset rounded card as it scrolls in, with
+         * the copy underneath.
+         */}
+        <ol className="mt-12 space-y-12 sm:mt-16 lg:space-y-4">
+          {features.map((f, i) => (
+            <li key={f.title} className="feature-stage relative">
+              <div
+                className={`feature-stage-media relative isolate aspect-[4/3] overflow-hidden bg-[#e6e6e6] sm:aspect-video lg:aspect-auto lg:h-[min(34vw,85svh)] lg:bg-transparent ${i % 2 === 1 ? "feature-stage-media--right" : "feature-stage-media--left"}`}
+              >
+                {f.video ? (
+                  <FeatureVideo
+                    src={f.video.src}
+                    poster={f.video.poster}
+                    buttonClassName={i % 2 === 1 ? "lg:end-auto lg:right-6" : "lg:end-auto lg:left-6"}
+                    className="feature-stage-video absolute inset-0 size-full object-cover object-[50%_40%] lg:inset-auto lg:inset-y-0 lg:aspect-video lg:w-auto"
+                  />
+                ) : f.image ? (
+                  <Image src={f.image} alt="" fill sizes="100vw" className="feature-stage-video object-cover" />
+                ) : (
+                  <div className="absolute inset-0 grid place-items-center">
+                    <MotifArt />
+                  </div>
+                )}
+                {/* phones/tablets: melt the light-grey clip into the page at top and bottom */}
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-16 bg-linear-to-b from-white to-white/0 sm:h-24 lg:hidden" />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1/4 bg-linear-to-t from-white to-white/0 lg:hidden" />
+              </div>
+
+              <div className="relative -mt-6 lg:absolute lg:inset-0 lg:mt-0 lg:flex lg:items-center">
+                <Reveal variant={i % 2 === 1 ? "end" : "start"} className={container}>
+                  <div className={`max-w-2xl lg:max-w-sm xl:max-w-md ${i % 2 === 1 ? "lg:ms-auto" : ""}`}>
+                    <div className="flex items-center gap-4" aria-hidden="true">
+                      <NumberBadge value={i + 1} size="lg" />
+                      <span className="h-0.5 w-24 rounded-full bg-linear-to-l from-brand/70 to-transparent" />
+                    </div>
+                    <h3 className="mt-4 text-3xl font-black leading-tight text-ink sm:text-4xl xl:text-5xl">{f.title}</h3>
+                    <p className="mt-4 text-base leading-8 text-ink-2 sm:text-lg sm:leading-9">{f.body}</p>
+                  </div>
+                </Reveal>
+              </div>
+            </li>
+          ))}
+        </ol>
       </section>
 
       {/* ------------------------------------------------------- AI Toolbox */}

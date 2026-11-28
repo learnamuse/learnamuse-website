@@ -151,3 +151,13 @@ export const External = (p: IconProps) => (
     <path d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2h4" />
   </Svg>
 );
+export const Play = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />
+  </Svg>
+);
+export const Pause = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M8 5.5v13M16 5.5v13" strokeWidth={3} />
+  </Svg>
+);
