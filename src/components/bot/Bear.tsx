@@ -2,28 +2,28 @@ import Image from "next/image";
 import styles from "./bot.module.css";
 
 /**
- * The Learnamuse mascot: a green 3D bear with a headset and the brand badge.
- * Renders come from the bear used in the learner intro video (three.js), exported as
- * transparent PNGs in public/images/bot/ (WebP variants are built by optimize-images).
+ * The Learnamuse mascot: a green plush bear with a headset, a vest and the brand badge.
+ * Renders are from the Blender model (blender/make_bear.py, phone variant, teddy texture),
+ * exported as transparent PNGs in public/images/bot/ (WebP variants are built by optimize-images).
  */
 export const BEAR_POSES = {
   wave: {
     src: "/images/bot/bear-wave.png",
-    width: 950,
+    width: 851,
     height: 1248,
     alt: "خرس سبز لرناموز با هدست، دست تکان می‌دهد و سلام می‌کند",
   },
   idle: {
     src: "/images/bot/bear-idle.png",
-    width: 854,
+    width: 820,
     height: 1248,
     alt: "خرس سبز لرناموز با هدست ایستاده و به شما لبخند می‌زند",
   },
   point: {
     src: "/images/bot/bear-point.png",
-    width: 932,
+    width: 822,
     height: 1248,
-    alt: "خرس سبز لرناموز با دست به کناری اشاره می‌کند",
+    alt: "خرس سبز لرناموز با هدست، گوشی هوشمند لرناموز را نشان می‌دهد",
   },
 } as const;
 
