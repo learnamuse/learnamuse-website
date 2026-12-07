@@ -21,20 +21,27 @@ function Svg({ className = "size-5", children, ...rest }: IconProps) {
   );
 }
 
-/** Points "forward" in RTL reading direction (i.e. to the left). */
-export const ArrowForward = (p: IconProps) => (
-  <Svg data-icon="forward" {...p}>
+/**
+ * Direction-aware arrows. Drawn for RTL (forward = left); in an LTR document they are mirrored
+ * with `ltr:-scale-x-100` (the `scale` property, so hover nudges on `translate` still compose).
+ */
+const mirrorInLtr = (className = "size-5") => `${className} ltr:-scale-x-100`;
+
+/** Points "forward" in the reading direction (left in RTL, right in LTR). */
+export const ArrowForward = ({ className, ...p }: IconProps) => (
+  <Svg data-icon="forward" className={mirrorInLtr(className)} {...p}>
     <path d="M19 12H5M11 6l-6 6 6 6" />
   </Svg>
 );
-/** Points "back" in RTL (to the right). */
-export const ArrowBack = (p: IconProps) => (
-  <Svg data-icon="back" {...p}>
+/** Points "back" against the reading direction (right in RTL, left in LTR). */
+export const ArrowBack = ({ className, ...p }: IconProps) => (
+  <Svg data-icon="back" className={mirrorInLtr(className)} {...p}>
     <path d="M5 12h14M13 6l6 6-6 6" />
   </Svg>
 );
-export const ChevronForward = (p: IconProps) => (
-  <Svg {...p}>
+/** Breadcrumb separator: points forward in the reading direction. */
+export const ChevronForward = ({ className, ...p }: IconProps) => (
+  <Svg className={mirrorInLtr(className)} {...p}>
     <path d="M15 6l-6 6 6 6" />
   </Svg>
 );
@@ -159,5 +166,11 @@ export const Play = (p: IconProps) => (
 export const Pause = (p: IconProps) => (
   <Svg {...p}>
     <path d="M8 5.5v13M16 5.5v13" strokeWidth={3} />
+  </Svg>
+);
+export const Info = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 11v5M12 8h.01" />
   </Svg>
 );

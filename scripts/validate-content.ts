@@ -5,7 +5,7 @@
  *   npm run validate -- --update-routes # also record current routes in scripts/published-routes.json
  *   npm run validate -- --root <dir>    # validate another checkout / temp copy
  *
- * Checks: zod schemas (shared with src/lib/content.ts), referenced /images/... files exist
+ * Checks: zod schemas for content/*.json and content/en/*.json (shared with src/lib/content.ts), referenced /images/... files exist
  * (case-sensitive), unique slugs, nav routes exist, and no previously published route vanished.
  */
 import path from "node:path";

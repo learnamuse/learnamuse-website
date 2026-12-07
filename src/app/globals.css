@@ -80,7 +80,10 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-feature-settings: "ss01"; /* Vazirmatn: Persian digits stay Persian */
+}
+/* Vazirmatn: Persian digits stay Persian. Scoped to Persian pages so English pages keep Latin digits. */
+:root[lang="fa"] body {
+  font-feature-settings: "ss01";
 }
 
 ::selection {

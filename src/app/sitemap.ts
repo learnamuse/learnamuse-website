@@ -1,37 +1,57 @@
 import type { MetadataRoute } from "next";
 import { courseRoute, getCertificates, getCourses } from "@/lib/content";
+import { LOCALE_META, LOCALES, localizedRoute } from "@/lib/i18n/config";
 import { absoluteUrl } from "@/lib/url";
 
 export const dynamic = "force-static";
 
-/** /sitemap.xml — every exported route, absolute, with trailing slashes. */
+type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates"> & { route: string };
+
+/**
+ * /sitemap.xml — every exported route in both locales (Persian unprefixed, English under /en/),
+ * absolute, with trailing slashes. Each URL lists its hreflang alternates (xhtml:link).
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   const certificates = getCertificates();
   const courses = getCourses();
   const latest = (dates: string[]) => dates.sort().at(-1);
 
-  return [
-    { url: absoluteUrl("/"), changeFrequency: "monthly", priority: 1 },
-    { url: absoluteUrl("/bale-bot/"), changeFrequency: "monthly", priority: 0.8 },
-    { url: absoluteUrl("/about-us/"), changeFrequency: "yearly", priority: 0.7 },
-    { url: absoluteUrl("/contact-us/"), changeFrequency: "yearly", priority: 0.7 },
+  const entries: Entry[] = [
+    { route: "/", changeFrequency: "monthly", priority: 1 },
+    { route: "/bale-bot/", changeFrequency: "monthly", priority: 0.8 },
+    { route: "/about-us/", changeFrequency: "yearly", priority: 0.7 },
+    { route: "/contact-us/", changeFrequency: "yearly", priority: 0.7 },
     {
-      url: absoluteUrl("/certificates/"),
+      route: "/certificates/",
       lastModified: latest(certificates.map((c) => c.issuedOn)),
       changeFrequency: "monthly",
       priority: 0.6,
     },
     ...courses.map((course) => ({
-      url: absoluteUrl(courseRoute(course.slug)),
+      route: courseRoute(course.slug),
       lastModified: latest(certificates.filter((c) => c.course === course.slug).map((c) => c.issuedOn)) ?? course.heldOn,
       changeFrequency: "monthly" as const,
       priority: 0.6,
     })),
     ...certificates.map((c) => ({
-      url: absoluteUrl(c.route),
+      route: c.route,
       lastModified: c.issuedOn,
       changeFrequency: "yearly" as const,
       priority: 0.4,
     })),
   ];
+
+  return LOCALES.flatMap((locale) =>
+    entries.map(({ route, ...rest }) => ({
+      ...rest,
+      url: absoluteUrl(localizedRoute(route, locale)),
+      alternates: {
+        languages: {
+          [LOCALE_META.fa.hreflang]: absoluteUrl(localizedRoute(route, "fa")),
+          [LOCALE_META.en.hreflang]: absoluteUrl(localizedRoute(route, "en")),
+          "x-default": absoluteUrl(localizedRoute(route, "fa")),
+        },
+      },
+    })),
+  );
 }

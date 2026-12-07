@@ -6,7 +6,20 @@ import { pressable } from "@/components/ui/styles";
 
 const btn = `inline-flex items-center justify-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-sm font-bold text-ink hover:border-brand hover:bg-brand-soft ${pressable}`;
 
-export function CertificateActions({ url, title, text }: { url: string; title: string; text: string }) {
+export type CertificateActionLabels = { print: string; copy: string; share: string; copied: string; copyFailed: string };
+
+export function CertificateActions({
+  url,
+  title,
+  text,
+  labels,
+}: {
+  url: string;
+  title: string;
+  text: string;
+  /** Dictionary certificate.actions. */
+  labels: CertificateActionLabels;
+}) {
   const [message, setMessage] = useState("");
   const [copied, setCopied] = useState(false);
   // Bumped on every flash so the confirmation re-animates even when the text is the same.
@@ -29,7 +42,7 @@ export function CertificateActions({ url, title, text }: { url: string; title: s
   async function copy() {
     try {
       await navigator.clipboard.writeText(url);
-      flash("پیوند گواهی کپی شد.");
+      flash(labels.copied);
     } catch {
       // Fallback for insecure contexts / old browsers.
       const ta = document.createElement("textarea");
@@ -41,7 +54,7 @@ export function CertificateActions({ url, title, text }: { url: string; title: s
       ta.select();
       const ok = document.execCommand("copy");
       ta.remove();
-      flash(ok ? "پیوند گواهی کپی شد." : "کپی نشد؛ لطفاً نشانی را از نوار مرورگر بردارید.", ok);
+      flash(ok ? labels.copied : labels.copyFailed, ok);
     }
   }
 
@@ -61,17 +74,17 @@ export function CertificateActions({ url, title, text }: { url: string; title: s
     <div className="flex flex-wrap items-center gap-2">
       <button type="button" onClick={() => window.print()} className={btn}>
         <Printer className="size-5 text-brand-strong" />
-        چاپ یا PDF
+        {labels.print}
       </button>
       <button type="button" onClick={copy} className={`${btn} ${copied ? "border-brand bg-brand-soft" : ""}`}>
         <span key={copied ? "done" : "idle"} className={`inline-flex ${copied ? "icon-swap" : ""}`}>
           {copied ? <Check className="size-5 text-brand-strong" /> : <LinkIcon className="size-5 text-brand-strong" />}
         </span>
-        کپی پیوند
+        {labels.copy}
       </button>
       <button type="button" onClick={share} className={btn}>
         <Share className="size-5 text-brand-strong" />
-        اشتراک‌گذاری
+        {labels.share}
       </button>
       <p role="status" aria-live="polite" className="min-h-6 text-sm font-semibold text-brand-strong">
         {message && (

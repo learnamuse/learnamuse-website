@@ -40,7 +40,7 @@ function RoleIcon({ id, className }: { id: string; className?: string }) {
  * reading direction: in RTL, ArrowLeft moves to the next tab. Inactive panels stay in the
  * HTML (hidden), so all copy is indexable and works without JS.
  */
-export function RoleTabs({ roles }: { roles: Role[] }) {
+export function RoleTabs({ roles, label }: { roles: Role[]; /** tablist accessible name */ label: string }) {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const base = useId();
@@ -64,7 +64,7 @@ export function RoleTabs({ roles }: { roles: Role[] }) {
     <div>
       <div
         role="tablist"
-        aria-label="نقش‌ها در ربات لرناموز"
+        aria-label={label}
         onKeyDown={onKeyDown}
         className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0"
       >

@@ -1,0 +1,51 @@
+{
+  "home": {
+    "hero": {
+      "title": "Learning for a better tomorrow",
+      "lead": "Learning and knowledge are keys to growth and success. But it's not only about what we know; how we learn matters too. The ability to learn and adapt is just as important as knowledge itself. So let's not forget how much it matters to learn how to learn!",
+      "image": "/images/2025/01/Photo-by-Tirachard-Kumtanom-1.jpg"
+    },
+    "features": [
+      {
+        "title": "From past to future",
+        "body": "Technology has changed almost every part of our lives, yet some traditional ways of learning have stayed the same. To make education better, we should use technology to create learning experiences that are innovative and personal.",
+        "image": null,
+        "video": { "src": "/media/features/past-to-future.mp4", "poster": "/media/features/past-to-future-poster.jpg" }
+      },
+      {
+        "title": "Evidence-based education",
+        "body": "Evidence-based education (EBE) means using research, data and assessment to guide and improve teaching and learning. It helps make sure that teaching is effective and efficient, and it opens the way to continuous improvement and better results for learners.",
+        "image": null,
+        "video": { "src": "/media/features/evidence-based.mp4", "poster": "/media/features/evidence-based-poster.jpg" }
+      },
+      {
+        "title": "Embrace our differences",
+        "body": "We all learn in different ways. Recognizing and accepting those differences is how we build inclusive education. By understanding and paying attention to individual learning styles, we can make education more effective and more accessible for every learner.",
+        "image": null,
+        "video": { "src": "/media/features/embrace-differences.mp4", "poster": "/media/features/embrace-differences-poster.jpg" }
+      }
+    ]
+  },
+  "about": {
+    "title": "About us",
+    "intro": "We are a team of education enthusiasts who believe in the power of technology to improve the way we learn. Our mission is to use EdTech (educational technology) to reach goals such as these:",
+    "values": [
+      {
+        "title": "More effective learning",
+        "body": "We want to make it easier for people to take in information and remember what they learn. By harnessing the power of science and technology, we aim to create enjoyable learning experiences that are engaging, interactive and effective."
+      },
+      {
+        "title": "Affordable education",
+        "body": "We believe everyone should have access to quality educational and scientific resources, whatever their finances or wherever they live. That's why we're committed to offering free or low-cost learning materials of solid quality, within reach of people in low-income areas, remote places, and anyone without access to good educational resources."
+      },
+      {
+        "title": "Inclusive education",
+        "body": "We know that not everyone learns the same way, and we want to make sure learning resources are accessible to almost everyone, including people with learning challenges such as ADHD, dyslexia or autism, and people with physical differences, such as those who are blind."
+      }
+    ],
+    "closing": "We're glad to be part of the education world and look forward to seeing the difference technology makes. Thanks for visiting!"
+  },
+  "contact": {
+    "title": "Contact us"
+  }
+}

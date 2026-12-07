@@ -1,0 +1,310 @@
+{
+  "$comment": "English copy for /bale-bot/ (the Learnamuse bot on the Bale messenger), translated from content/bot.json. Original sources: the bot README and ui.py, the full bot and panel documentation (v3), the role rule books and the school partnership proposal. Keep every sentence true to what the bot really does (see docs/marketing/VIDEO_SCRIPTS_FA.md, honesty rules). Chip and button labels are English renderings of the bot's own Persian menu labels (the bot itself is in Persian); a few are shortened to fit.",
+  "meta": {
+    "title": "The Learnamuse bot on Bale",
+    "description": "The Learnamuse bot on the Bale messenger: sign-up, class requests, session schedules, payments, online class links, homework, progress reports and course certificates, all in one chat, with no app to install."
+  },
+  "botUrl": "https://ble.ir/LearnamuseBot",
+  "botHandle": "@LearnamuseBot",
+  "hero": {
+    "eyebrow": "The Learnamuse bot on Bale messenger",
+    "title": "Your whole class, in one place",
+    "titleAccent": "on Bale",
+    "lead": "Sign-up, class requests, session schedules, payments, online class links, homework and progress reports: all in one chat with the Learnamuse bot. No new app to install.",
+    "primaryCta": "Chat with the bot",
+    "secondaryCta": "See how it works",
+    "chips": [
+      "No app to install",
+      "Persian-calendar dates",
+      "Support inside the bot"
+    ]
+  },
+  "chat": {
+    "title": "Learnamuse",
+    "subtitle": "bot",
+    "caption": "A sample chat, from sign-up to certificate",
+    "messages": [
+      {
+        "from": "user",
+        "text": "/start"
+      },
+      {
+        "from": "bot",
+        "text": "Hi! Welcome to Learnamuse 🌱 Signing up takes just a few quick steps.",
+        "buttons": [
+          "📝 Sign up"
+        ]
+      },
+      {
+        "from": "user",
+        "text": "📚 Request a new class"
+      },
+      {
+        "from": "bot",
+        "text": "Choose a class type:",
+        "buttons": [
+          "School subject",
+          "Open course"
+        ]
+      },
+      {
+        "from": "user",
+        "text": "Grade 10 math · Online · Afternoons"
+      },
+      {
+        "from": "bot",
+        "text": "✅ Your teacher and session times are set. Your invoice is ready.",
+        "buttons": [
+          "🏦 Pay in Bale",
+          "💳 Card transfer"
+        ]
+      },
+      {
+        "from": "bot",
+        "text": "⏰ Class starts in ten minutes. Here's your personal link to join:",
+        "buttons": [
+          "🔗 Join class"
+        ]
+      },
+      {
+        "from": "user",
+        "text": "📝 Submit homework",
+        "file": "homework-session-3.pdf"
+      },
+      {
+        "from": "bot",
+        "text": "🎓 Your course certificate has been issued! Get it from “My certificates”."
+      }
+    ]
+  },
+  "steps": {
+    "eyebrow": "Getting started",
+    "title": "From hello to class in five steps",
+    "lead": "Nothing to install and no separate sign-up anywhere else: everything happens in the same Bale chat.",
+    "items": [
+      {
+        "title": "Open the bot in Bale",
+        "body": "Tap “Chat with the bot”, or search for @LearnamuseBot in Bale and tap Start."
+      },
+      {
+        "title": "Sign up",
+        "body": "Your name, phone number and, if you have one, an invite code. Once your account is approved, you'll get a welcome message."
+      },
+      {
+        "title": "Request your class",
+        "body": "Subject, grade or category, level, online or in person, and the times that suit you."
+      },
+      {
+        "title": "Teacher, schedule, invoice",
+        "body": "A supervisor assigns the right teacher, session times are set on the Persian calendar, and a simple invoice arrives."
+      },
+      {
+        "title": "In class, and after",
+        "body": "Your join link arrives about ten minutes before each session. Homework, files and progress reports live here too."
+      }
+    ]
+  },
+  "video": {
+    "eyebrow": "Intro video",
+    "title": "Learnamuse in under two minutes",
+    "lead": "The Learnamuse green bear walks you through a learner's journey: from sign-up and payment to online classes, homework and a course certificate.",
+    "src": "/media/learnamuse-learner-intro.mp4",
+    "poster": "/media/learnamuse-learner-intro-poster.jpg",
+    "duration": "About 1:40, with sound and Persian subtitles"
+  },
+  "roles": {
+    "eyebrow": "For every role",
+    "title": "One bot, a menu for each person",
+    "lead": "Each role gets its own menu, and every screen has just a few clear buttons. If someone has more than one role, say teacher and supervisor, they see both menus.",
+    "items": [
+      {
+        "id": "learner",
+        "label": "Learner",
+        "audience": "Student or trainee",
+        "summary": "Everything about your class, from request to progress, in one chat.",
+        "features": [
+          {
+            "button": "📚 Request a new class",
+            "body": "School subjects from preschool to grade 12, or open courses such as programming, languages and art; online or in person."
+          },
+          {
+            "button": "📅 View calendar",
+            "body": "A weekly calendar of sessions, your next five sessions, and the sessions left in each course."
+          },
+          {
+            "button": "🔗 Join class",
+            "body": "Your personal online class link about ten minutes before the start; if the session is recorded, the recording link comes too."
+          },
+          {
+            "button": "📝 Submit homework",
+            "body": "Send your homework to the teacher and get class notes and files right here."
+          },
+          {
+            "button": "📈 My progress",
+            "body": "Session reports, the goals your supervisor has set for you, and a monthly progress report."
+          },
+          {
+            "button": "💳 Payments",
+            "body": "Simple, clear invoices; pay in Bale, by card transfer or from your wallet."
+          }
+        ]
+      },
+      {
+        "id": "teacher",
+        "label": "Teacher",
+        "audience": "Class instructor",
+        "summary": "Your time goes to teaching; the bot handles the rest.",
+        "features": [
+          {
+            "button": "🗓 Edit calendar",
+            "body": "Set the days and hours you're free, so classes are scheduled at times that suit you."
+          },
+          {
+            "button": "🔜 Next 5 sessions",
+            "body": "Classes your supervisor assigns to you appear in your list, with the time and the learner's name."
+          },
+          {
+            "button": "📎 Upload class file",
+            "body": "Send notes to every learner in the class at once, and see their homework right here."
+          },
+          {
+            "button": "📝 Session reports",
+            "body": "After each session, a short report in a few steps: lesson progress, homework and grade."
+          },
+          {
+            "button": "⏱ My punctuality",
+            "body": "Your punctuality score is calculated from when you join the online class."
+          },
+          {
+            "button": "💰 Request payout",
+            "body": "Your share of each session goes to your wallet once it ends, and you request a payout from the bot itself."
+          }
+        ]
+      },
+      {
+        "id": "supervisor",
+        "label": "Supervisor",
+        "audience": "Academic supervisor",
+        "summary": "Oversee teachers and their classes, without chasing anyone by phone.",
+        "features": [
+          {
+            "button": "📝 Teachers' session reports",
+            "body": "Read the report from every session of the teachers you supervise."
+          },
+          {
+            "button": "⏳ Reschedule requests",
+            "body": "Approve or decline requests to reschedule, cancel, or switch between online and in person."
+          },
+          {
+            "button": "🎯 Learners' goals",
+            "body": "Set a learning goal for each learner and keep their progress up to date."
+          },
+          {
+            "button": "▶️ Watch recorded class",
+            "body": "Recording links for your teachers' sessions, in Iran time."
+          },
+          {
+            "button": "⏱ Teachers' punctuality",
+            "body": "Each teacher's on-time rate, taken from the class platform, not from verbal reports."
+          },
+          {
+            "button": "🛠 Manage sessions",
+            "body": "Edit session times, type and location, and create a fresh link for an online class."
+          }
+        ]
+      }
+    ]
+  },
+  "certificates": {
+    "eyebrow": "Course certificates",
+    "title": "Certificates anyone can verify",
+    "body": "When a certificate is issued for your course, you get it as an image or PDF from “🎓 My certificates” in the bot. Every certificate has a unique ID, and anyone can check it on this website.",
+    "points": [
+      "A unique ID for every certificate",
+      "A QR code and verification link on each certificate",
+      "Option to add the partner school's logo next to Learnamuse's"
+    ],
+    "cta": "View and verify certificates"
+  },
+  "schools": {
+    "eyebrow": "For schools and learning centers",
+    "title": "Extra school classes, with quality you can see",
+    "lead": "Catch-up classes, homework help and after-school programs, with class management, attendance, progress reports and payments all in the Bale messenger, with no app to install. At every step, the school can see which class ran, with which teacher, when, and with what result.",
+    "models": [
+      {
+        "title": "Catch-up and homework help",
+        "body": "For students falling behind in a subject; one-to-one or small groups, in step with the school's schedule."
+      },
+      {
+        "title": "Exam preparation",
+        "body": "Entrance exams for gifted and selective state schools, final review and the Konkur, and Olympiads."
+      },
+      {
+        "title": "After-school programs",
+        "body": "Programming, robotics, languages and life skills, with no need to hire specialist teachers."
+      },
+      {
+        "title": "A platform for school teachers",
+        "body": "The school's own teachers run extra classes using Learnamuse tools."
+      }
+    ],
+    "points": [
+      "The school's counselor or academic deputy can act as class supervisor",
+      "Teacher punctuality scores from the class platform",
+      "Monthly progress reports for families",
+      "Course certificates with the school's logo"
+    ],
+    "cta": "Partner with us"
+  },
+  "faq": {
+    "eyebrow": "FAQ",
+    "title": "Got a question?",
+    "items": [
+      {
+        "q": "How do I find the Learnamuse bot?",
+        "a": "Search for @LearnamuseBot in the Bale messenger, or tap “Chat with the bot” on this page; then tap Start in Bale."
+      },
+      {
+        "q": "Do I need to install a new app?",
+        "a": "No. Everything happens inside Bale. For online classes, the bot sends you a personal link to join."
+      },
+      {
+        "q": "How does sign-up work?",
+        "a": "A few quick steps: your name, phone number and, if you have one, an invite code. Sign-ups without an invite code become active once approved, and then you'll get a welcome message."
+      },
+      {
+        "q": "How do I pay?",
+        "a": "Each course comes with a simple invoice: subject, times and amount. You can pay inside Bale, by card transfer and sending the receipt, or from your wallet balance; if you have a discount code, it's applied too."
+      },
+      {
+        "q": "When does the online class link arrive?",
+        "a": "About ten minutes before each session starts. For in-person sessions, you get a reminder of the time and place. If a class is recorded, the recording link is sent once it's ready."
+      },
+      {
+        "q": "What if I can't make it to class?",
+        "a": "Use “📆 Reschedule or cancel” to request a new time or a cancellation. You can do this once for every four sessions of a course, and the request must be made at least ten minutes before the session starts."
+      },
+      {
+        "q": "Where do I get my course certificate?",
+        "a": "If a certificate has been issued for your course, get it as an image or PDF from “🎓 My certificates” in the bot. You can verify published certificates on the certificates page.",
+        "link": {
+          "label": "Certificates page",
+          "href": "/certificates/"
+        }
+      },
+      {
+        "q": "Who can I talk to if I have a question?",
+        "a": "If you're a bot member, chat with support through “☎️ Support and chats” in the bot's main menu; your chat history is kept. “❓ Help” and “📖 FAQ” also cover common tasks. If you're not a member yet, message Learnamuse support on Telegram (@LearnAmuseSupport)."
+      },
+      {
+        "q": "Is my information safe?",
+        "a": "Each action is open only to people actually connected to that session, invoice or person. Each invoice is visible only to its own learner."
+      }
+    ]
+  },
+  "finalCta": {
+    "title": "Ready? Just say hello",
+    "body": "The Learnamuse bot is waiting for you on Bale. Tap the button, tap Start in Bale, and it will guide you step by step.",
+    "secondary": "Contact us"
+  }
+}

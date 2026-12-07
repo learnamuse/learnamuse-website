@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import { pages, site } from "@/lib/content";
-import { ogBase } from "@/lib/seo";
+import { getPages, getSite } from "@/lib/content";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { localizedRoute, type Locale } from "@/lib/i18n/config";
+import { ogBase, pageAlternates } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/url";
+import { fill } from "@/components/ui/format";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { container } from "@/components/ui/styles";
 import { Telegram, External, Users, School, HandHeart, Clock, ShieldCheck } from "@/components/ui/icons";
@@ -9,16 +12,24 @@ import { BaleIcon } from "@/components/contact/BaleIcon";
 import { Reveal, Stagger } from "@/components/motion/Reveal";
 import { cardLift } from "@/components/ui/styles";
 
-const contact = pages.contact;
-const description =
-  "ارتباط با تیم لرناموز از راه پشتیبانی تلگرام، برای پرسش، پیشنهاد یا درخواست همکاری. اعضای ربات لرناموز در بله می‌توانند از بخش پشتیبانی ربات هم استفاده کنند.";
+const ROUTE = "/contact-us/";
 
-export const metadata: Metadata = {
-  title: contact.title,
-  description,
-  alternates: { canonical: absoluteUrl("/contact-us/") },
-  openGraph: { ...ogBase, url: absoluteUrl("/contact-us/"), title: `${contact.title} – ${site.name}`, description },
-};
+export function contactMetadata(locale: Locale): Metadata {
+  const contact = getPages(locale).contact;
+  const site = getSite(locale);
+  const description = getDictionary(locale).contact.description;
+  return {
+    title: contact.title,
+    description,
+    alternates: pageAlternates(ROUTE, locale),
+    openGraph: {
+      ...ogBase(locale),
+      url: absoluteUrl(localizedRoute(ROUTE, locale)),
+      title: `${contact.title} – ${site.name}`,
+      description,
+    },
+  };
+}
 
 const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;
 
@@ -26,44 +37,35 @@ const NEW_TAB = { target: "_blank", rel: "noopener noreferrer" } as const;
  * Who usually writes to us. Website visitors reach us on Telegram; the Bale bot's support
  * section is only open to people who are already members of the bot.
  */
-const topics = [
-  {
-    icon: Users,
-    title: "آموزندگان و خانواده‌ها",
-    body: "پرسش‌تان دربارهٔ کلاس‌ها و ثبت‌نام را در تلگرام بفرستید. اگر عضو ربات لرناموز هستید، بخش «☎️ پشتیبانی و گفتگوها» در ربات هم در دسترس شماست.",
-  },
-  {
-    icon: HandHeart,
-    title: "آموزگاران",
-    body: "اگر می‌خواهید با لرناموز همکاری آموزشی داشته باشید، در تلگرام به ما پیام بدهید و کمی از تجربه و زمینهٔ تدریس‌تان بگویید.",
-  },
-  {
-    icon: School,
-    title: "مدارس و آموزشگاه‌ها",
-    body: "برای همکاری مدرسه‌ها و آموزشگاه‌ها و راه‌اندازی ربات و پنل اختصاصی، در تلگرام پیام بگذارید تا برای هماهنگی با شما در ارتباط باشیم.",
-  },
-];
+const TOPICS = [
+  { icon: Users, key: "learners" },
+  { icon: HandHeart, key: "teachers" },
+  { icon: School, key: "schools" },
+] as const;
 
-export default function ContactPage() {
+export function ContactPage({ locale }: { locale: Locale }) {
+  const contact = getPages(locale).contact;
+  const site = getSite(locale);
+  const t = getDictionary(locale);
+  const c = t.contact;
+  const topics = TOPICS.map((x) => ({ icon: x.icon, ...c.topics[x.key] }));
   const { bale, baleHandle, telegram, telegramHandle } = site.contact;
 
   return (
     <>
       <PageHeader
-        eyebrow="خوشحال می‌شیم از شما بشنویم"
+        eyebrow={c.eyebrow}
         title={contact.title}
         image={{ src: "/images/2025/01/pexels-ann-poan-Photo-by-Ann-poan-1280x1080.jpg", position: "left 35%" }}
         lead={
-          <p>
-            {site.footer.cta} برای پرسش، پیشنهاد یا درخواست همکاری، در تلگرام به پشتیبانی لرناموز پیام بدهید.
-          </p>
+          <p>{fill(c.lead, { cta: site.footer.cta })}</p>
         }
       />
 
       <div className={`${container} grid items-start gap-8 py-12 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12`}>
         <Reveal as="section" aria-labelledby="channels-title">
           <h2 id="channels-title" className="text-lg font-black text-ink">
-            راه ارتباط با ما
+            {c.channelsTitle}
           </h2>
           <Stagger as="ul" step={100} className="mt-4 space-y-4">
             <li>
@@ -77,17 +79,17 @@ export default function ContactPage() {
                     <Telegram className="size-7" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-bold text-ink">پشتیبانی لرناموز در تلگرام</span>
-                    <span className="mt-0.5 block text-sm text-ink-2">پرسش، پیشنهاد، درخواست همکاری و هماهنگی مدارس</span>
-                    <span dir="ltr" className="mt-1 block truncate text-end font-semibold text-brand-strong">
+                    <span className="block font-bold text-ink">{c.telegramTitle}</span>
+                    <span className="mt-0.5 block text-sm text-ink-2">{c.telegramBody}</span>
+                    <span dir="ltr" className="mt-1 block truncate font-semibold text-brand-strong rtl:text-end">
                       {telegramHandle}
                     </span>
                   </span>
                 </span>
                 <span className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3 text-sm font-bold text-brand-ink transition-colors group-hover:bg-brand-strong group-hover:text-white sm:text-base">
-                  پیام در تلگرام
+                  {t.common.messageOnTelegram}
                   <External className="size-4" />
-                  <span className="sr-only">(در پنجرهٔ جدید باز می‌شود)</span>
+                  <span className="sr-only">{t.common.newWindow}</span>
                 </span>
               </a>
             </li>
@@ -102,18 +104,16 @@ export default function ContactPage() {
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-ink">پشتیبانی داخل ربات بله</span>
-                    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-bold text-ink-2">ویژهٔ اعضای ربات</span>
+                    <span className="font-bold text-ink">{c.baleTitle}</span>
+                    <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-bold text-ink-2">{c.baleBadge}</span>
                   </span>
-                  <span className="block text-sm text-ink-3">
-                    اگر در ربات لرناموز عضو هستید، از بخش «☎️ پشتیبانی و گفتگوها» پیام بدهید.
-                  </span>
-                  <span dir="ltr" className="mt-1 block truncate text-end font-semibold text-brand-strong">
+                  <span className="block text-sm text-ink-3">{c.baleBody}</span>
+                  <span dir="ltr" className="mt-1 block truncate font-semibold text-brand-strong rtl:text-end">
                     {baleHandle}
                   </span>
                 </span>
                 <External className="size-4 shrink-0 text-ink-3 group-hover:text-brand-strong" />
-                <span className="sr-only">(در پنجرهٔ جدید باز می‌شود)</span>
+                <span className="sr-only">{t.common.newWindow}</span>
               </a>
             </li>
           </Stagger>
@@ -126,26 +126,24 @@ export default function ContactPage() {
           className="rounded-card border border-line bg-surface p-5 shadow-card sm:p-6"
         >
           <h2 id="support-title" className="text-lg font-black text-ink">
-            پشتیبانی لرناموز چطور کار می‌کند؟
+            {c.howTitle}
           </h2>
           <ul className="mt-4 space-y-3 text-sm leading-7 text-ink-2">
             <li className="flex gap-3">
               <Telegram className="mt-1 size-5 shrink-0 text-brand-strong" />
               <span>
-                بازدیدکنندگان وب‌سایت از راه <strong className="text-ink">پشتیبانی تلگرام</strong> با ما در ارتباط هستند؛ پیام
-                بدهید تا پاسخ‌تان را همان‌جا بگیرید.
+                {c.howTelegram.before}
+                <strong className="text-ink">{c.howTelegram.strong}</strong>
+                {c.howTelegram.after}
               </span>
             </li>
             <li className="flex gap-3">
               <ShieldCheck className="mt-1 size-5 shrink-0 text-brand-strong" />
-              <span>
-                اعضای ربات لرناموز در بله، پیشنهاد، درخواست یا شکایت‌شان را در بخش «☎️ پشتیبانی و گفتگوها» ثبت می‌کنند؛ پاسخ‌ها
-                در همان گفتگو می‌ماند و قابل پیگیری است.
-              </span>
+              <span>{c.howBale}</span>
             </li>
             <li className="flex gap-3">
               <Clock className="mt-1 size-5 shrink-0 text-brand-strong" />
-              <span>تیم پشتیبانی در اسرع وقت پاسخ می‌دهد.</span>
+              <span>{c.howTime}</span>
             </li>
           </ul>
         </Reveal>
@@ -154,7 +152,7 @@ export default function ContactPage() {
       <section aria-labelledby="topics-title" className="border-t border-line bg-surface-2/60">
         <div className={`${container} py-12 sm:py-16`}>
           <Reveal as="h2" id="topics-title" className="text-2xl font-black text-ink">
-            دربارهٔ چه چیزی با ما در ارتباط باشید؟
+            {c.topicsTitle}
           </Reveal>
           <Stagger as="ul" step={100} className="mt-6 grid gap-4 md:grid-cols-3">
             {topics.map((t) => (

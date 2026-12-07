@@ -5,8 +5,9 @@ import { Diamond } from "./Diamond";
 
 /**
  * Optional full-bleed photo behind the header. The photos are the old site's bright
- * "white desk" shots; a white scrim on the text side (the start/right edge in RTL)
- * keeps the title readable, so pick a photo whose subject sits on the left.
+ * "white desk" shots; a white scrim on the text side (the start edge: right in RTL, left in LTR)
+ * keeps the title readable, so pick a photo whose subject sits on the left. In LTR the photo is
+ * mirrored so its subject lands on the right, away from the text (the photos have no lettering).
  */
 export type PageHeaderImage = {
   src: string;
@@ -22,7 +23,8 @@ export function PageHeader({
   image,
   children,
 }: {
-  eyebrow?: string;
+  /** Text, or one inline element (e.g. with a `lang` span); it is a single flex item next to the diamond. */
+  eyebrow?: ReactNode;
   title: string;
   lead?: ReactNode;
   image?: PageHeaderImage;
@@ -38,13 +40,13 @@ export function PageHeader({
             fill
             preload
             sizes="100vw"
-            className="motion-settle object-cover"
+            className="motion-settle object-cover ltr:-scale-x-100"
             style={{ objectPosition: image.position ?? "center" }}
           />
-          {/* Scrim: solid white behind the text (right in RTL), fading out toward the photo's subject. */}
+          {/* Scrim: solid white behind the text (the start side), fading out toward the photo's subject. */}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-white/80 md:bg-transparent md:bg-linear-to-l md:from-white md:from-35% md:via-white/80 md:via-55% md:to-white/0"
+            className="absolute inset-0 bg-white/80 md:bg-transparent md:bg-linear-to-l md:from-white md:from-35% md:via-white/80 md:via-55% md:to-white/0 ltr:md:bg-linear-to-r"
           />
         </>
       ) : (

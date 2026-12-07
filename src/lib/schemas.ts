@@ -172,11 +172,24 @@ export const BotPageSchema = z.object({
   finalCta: z.object({ title: z.string(), body: z.string(), secondary: z.string() }),
 });
 
+/**
+ * content/en/courses.json: English fields the certificate data doesn't carry. Salutations map the
+ * Persian salutation used in content/certificates.json to its English form ("سرکار خانم" → "Ms.").
+ */
+export const CoursesEnSchema = z.object({
+  salutations: z.record(z.string(), z.string()),
+  courses: z.record(
+    slug,
+    z.object({ title: z.string().min(2), partner: z.string().min(2), partnerLabel: z.string().min(2) }),
+  ),
+});
+
 export type Site = z.infer<typeof SiteSchema>;
 export type Pages = z.infer<typeof PagesSchema>;
 export type Course = z.infer<typeof CourseSchema>;
 export type Certificate = z.infer<typeof CertificateSchema>;
 export type BotPage = z.infer<typeof BotPageSchema>;
+export type CoursesEn = z.infer<typeof CoursesEnSchema>;
 
 /** Route helpers (pure). These URLs are live and printed on certificates; never change them. */
 export const certificateRoute = (course: string, slug: string) => `/certificates/${course}/${slug}/`;

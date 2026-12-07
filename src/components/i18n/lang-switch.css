@@ -1,0 +1,59 @@
+/*
+ * Language toggle micro-interactions. The transition itself (curtain, glyphs, greeting) is built
+ * and styled by ./engine.ts; its first-paint CSS is injected by the boot script, so nothing here is
+ * needed to keep a page covered.
+ */
+
+/* Label slot: two stacked copies; on hover both roll up one line (a slot-machine tick). */
+.lfx-slot {
+  display: inline-grid;
+  overflow: hidden;
+  block-size: 1.15em;
+  line-height: 1.15;
+}
+.lfx-slot > * {
+  grid-area: 1 / 1;
+  transition: translate 0.45s var(--ease-spring, cubic-bezier(0.34, 1.4, 0.64, 1));
+}
+.lfx-slot > :last-child {
+  translate: 0 110%;
+}
+
+.lfx-meridian {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes lfx-meridian-turn {
+  50% {
+    transform: scaleX(0.12);
+  }
+  to {
+    transform: scaleX(-1);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .lfx-toggle:hover .lfx-slot > :first-child {
+    translate: 0 -110%;
+  }
+  .lfx-toggle:hover .lfx-slot > :last-child {
+    translate: 0 0;
+  }
+  .lfx-toggle:hover .lfx-meridian {
+    animation: lfx-meridian-turn 0.8s cubic-bezier(0.45, 0, 0.25, 1) both;
+  }
+}
+
+/* While switching (set on <html> by the engine) the globe keeps turning under the curtain. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-lfx-switching] .lfx-meridian {
+    animation: lfx-meridian-turn 0.5s linear infinite;
+  }
+}
+
+@media print {
+  #lfx-root {
+    display: none !important;
+  }
+}

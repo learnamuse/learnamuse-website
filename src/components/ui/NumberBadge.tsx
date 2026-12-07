@@ -1,4 +1,5 @@
-import { faNumber } from "./format";
+import type { Locale } from "@/lib/i18n/config";
+import { formatNumber } from "./format";
 
 export type NumberBadgeSize = "sm" | "md" | "lg";
 export type NumberBadgeVariant = "brand" | "soft" | "secondary" | "outline";
@@ -7,7 +8,7 @@ export type NumberBadgeVariant = "brand" | "soft" | "secondary" | "outline";
  * Numbered marker for steps, features and values.
  *
  * The logo's rounded diamond becomes a solid tile (a rounded square turned 45°) with the
- * Persian numeral standing upright on a clean surface, plus a thin inner outline that echoes
+ * numeral (Persian digits on Persian pages, Latin on English ones) standing upright on a clean surface, plus a thin inner outline that echoes
  * the lattice motif. Pure CSS (see `.num-badge` in globals.css), so it stays sharp at any
  * zoom. Sizes: sm 32px, md 44px, lg 56px.
  *
@@ -23,12 +24,14 @@ export type NumberBadgeVariant = "brand" | "soft" | "secondary" | "outline";
  */
 export function NumberBadge({
   value,
+  locale,
   size = "md",
   variant = "brand",
   label,
   className = "",
 }: {
   value: number;
+  locale: Locale;
   size?: NumberBadgeSize;
   variant?: NumberBadgeVariant;
   /** Accessible text read instead of the bare numeral. Omit to hide the badge from AT. */
@@ -44,7 +47,7 @@ export function NumberBadge({
     >
       <span className="num-badge-tile" aria-hidden="true" />
       <span className="num-badge-digit" aria-hidden={label ? true : undefined}>
-        {faNumber(value)}
+        {formatNumber(value, locale)}
       </span>
       {label && <span className="sr-only">{label}</span>}
     </span>

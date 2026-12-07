@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { pages, site } from "@/lib/content";
-import { ogBase } from "@/lib/seo";
+import { brandAlt, brandName, getPages, getSite } from "@/lib/content";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { localizedRoute, type Locale } from "@/lib/i18n/config";
+import { ogBase, pageAlternates } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/url";
 import { container, btnPrimary, btnSecondary, eyebrow } from "@/components/ui/styles";
 import { Diamond, DiamondRule } from "@/components/ui/Diamond";
@@ -13,19 +15,26 @@ import { Reveal, Stagger } from "@/components/motion/Reveal";
 import { FeatureVideo } from "@/components/home/FeatureVideo";
 import { BotShowcase } from "@/components/home/BotShowcase";
 
-export const metadata: Metadata = {
-  alternates: { canonical: absoluteUrl("/") },
-  openGraph: {
-      ...ogBase,
-    url: absoluteUrl("/"),
-    title: `${site.name} | ${site.nameEn}`,
-    description: site.tagline,
-    images: [{ url: absoluteUrl(pages.home.hero.image), width: 1920, height: 1282 }],
-  },
-};
+export function homeMetadata(locale: Locale): Metadata {
+  const site = getSite(locale);
+  return {
+    alternates: pageAlternates("/", locale),
+    openGraph: {
+      ...ogBase(locale),
+      url: absoluteUrl(localizedRoute("/", locale)),
+      title: brandName(locale),
+      description: site.tagline,
+      images: [{ url: absoluteUrl(getPages(locale).home.hero.image), width: 1920, height: 1282 }],
+    },
+  };
+}
 
-export default function Home() {
-  const { hero, features } = pages.home;
+export function HomePage({ locale }: { locale: Locale }) {
+  const site = getSite(locale);
+  const t = getDictionary(locale);
+  const alt = brandAlt(locale);
+  const route = (r: string) => localizedRoute(r, locale);
+  const { hero, features } = getPages(locale).home;
 
   return (
     <>
@@ -69,8 +78,8 @@ export default function Home() {
             <span aria-hidden="true" className="text-ink-3">
               ·
             </span>
-            <span lang="en" dir="ltr" className="font-semibold">
-              {site.nameEn}
+            <span lang={alt.lang} dir={alt.dir} className="font-semibold">
+              {alt.text}
             </span>
           </p>
           <h1
@@ -82,13 +91,13 @@ export default function Home() {
           <DiamondRule className="mt-5" />
           <p className="mt-5 max-w-2xl text-base leading-8 text-ink-2 sm:text-lg sm:leading-9">{hero.lead}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/contact-us/" className={btnPrimary}>
-              با ما در ارتباط باشید
+            <Link href={route("/contact-us/")} className={btnPrimary}>
+              {t.common.getInTouch}
               <ArrowForward className="size-4" />
             </Link>
-            <Link href="/certificates/" className={btnSecondary}>
+            <Link href={route("/certificates/")} className={btnSecondary}>
               <ShieldCheck className="size-5 text-brand-strong" />
-              استعلام گواهی
+              {t.common.verifyCertificate}
             </Link>
           </div>
         </div>
@@ -100,32 +109,37 @@ export default function Home() {
           <Reveal className="mx-auto max-w-2xl text-center">
             <DiamondRule />
             <h2 id="features-title" className="mt-4 text-3xl font-black text-ink sm:text-4xl">
-              نگاه ما به یادگیری
+              {t.home.featuresTitle}
             </h2>
-            <p className="mt-4 leading-8 text-ink-2">سه ایده‌ای که پشت هر کاری است که در لرناموز انجام می‌دیم.</p>
+            <p className="mt-4 leading-8 text-ink-2">{t.home.featuresLead}</p>
           </Reveal>
 
         </div>
 
         {/*
          * Apple-style stages: each idea is a large silent looping video with the copy laid over it.
-         * lg+: the clip fills about two thirds of the width on alternating sides; its edges are
+         * lg+: the clip fills about two thirds of the width on alternating sides (the first clip sits
+         * on the end side, opposite the copy, so the sides mirror between RTL and LTR); its edges are
          * masked into the page white (see .feature-stage-media--left/--right in globals.css) and
          * the copy sits over the faded inner edge, clear of the characters. Below lg the clip is
          * full-bleed (4:3 on phones) and opens from an inset rounded card as it scrolls in, with
          * the copy underneath.
          */}
         <ol className="mt-12 space-y-12 sm:mt-16 lg:space-y-4">
-          {features.map((f, i) => (
+          {features.map((f, i) => {
+            // Physical side of the clip: end side for even items (left in RTL, right in LTR).
+            const mediaRight = (i % 2 === 1) === (locale === "fa");
+            return (
             <li key={f.title} className="feature-stage relative">
               <div
-                className={`feature-stage-media relative isolate aspect-[4/3] overflow-hidden bg-[#e6e6e6] sm:aspect-video lg:aspect-auto lg:h-[min(34vw,85svh)] lg:bg-transparent ${i % 2 === 1 ? "feature-stage-media--right" : "feature-stage-media--left"}`}
+                className={`feature-stage-media relative isolate aspect-[4/3] overflow-hidden bg-[#e6e6e6] sm:aspect-video lg:aspect-auto lg:h-[min(34vw,85svh)] lg:bg-transparent ${mediaRight ? "feature-stage-media--right" : "feature-stage-media--left"}`}
               >
                 {f.video ? (
                   <FeatureVideo
                     src={f.video.src}
                     poster={f.video.poster}
-                    buttonClassName={i % 2 === 1 ? "lg:end-auto lg:right-6" : "lg:end-auto lg:left-6"}
+                    labels={{ play: t.home.playAnimation, pause: t.home.pauseAnimation }}
+                    buttonClassName={mediaRight ? "lg:end-auto lg:right-6" : "lg:end-auto lg:left-6"}
                     className="feature-stage-video absolute inset-0 size-full object-cover object-[50%_40%] lg:inset-auto lg:inset-y-0 lg:aspect-video lg:w-auto"
                   />
                 ) : f.image ? (
@@ -144,8 +158,8 @@ export default function Home() {
                 <Reveal variant={i % 2 === 1 ? "end" : "start"} className={container}>
                   <div className={`max-w-2xl lg:max-w-sm xl:max-w-md ${i % 2 === 1 ? "lg:ms-auto" : ""}`}>
                     <div className="flex items-center gap-4" aria-hidden="true">
-                      <NumberBadge value={i + 1} size="lg" />
-                      <span className="h-0.5 w-24 rounded-full bg-linear-to-l from-brand/70 to-transparent" />
+                      <NumberBadge value={i + 1} locale={locale} size="lg" />
+                      <span className="h-0.5 w-24 rounded-full bg-linear-to-l from-brand/70 to-transparent ltr:bg-linear-to-r" />
                     </div>
                     <h3 className="mt-4 text-3xl font-black leading-tight text-ink sm:text-4xl xl:text-5xl">{f.title}</h3>
                     <p className="mt-4 text-base leading-8 text-ink-2 sm:text-lg sm:leading-9">{f.body}</p>
@@ -153,12 +167,13 @@ export default function Home() {
                 </Reveal>
               </div>
             </li>
-          ))}
+            );
+          })}
         </ol>
       </section>
 
       {/* --------------------------------------------------------- Bale bot */}
-      <BotShowcase />
+      <BotShowcase locale={locale} />
 
       {/* ---------------------------------------------------- Verify a cert */}
       <section aria-labelledby="verify-title" className="py-16 sm:py-24">
@@ -176,13 +191,11 @@ export default function Home() {
             </Reveal>
             <div>
               <h2 id="verify-title" className="text-2xl font-black text-ink sm:text-3xl">
-                استعلام گواهی
+                {t.common.verifyCertificate}
               </h2>
-              <p className="mt-3 leading-8 text-ink-2">
-                هر گواهی لرناموز یک صفحهٔ اختصاصی و نشانی ثابت دارد. نام دارندهٔ گواهی را جست‌وجو کنید تا اصالتش را ببینید.
-              </p>
+              <p className="mt-3 leading-8 text-ink-2">{t.home.verifyLead}</p>
             </div>
-            <VerifyForm id="home-verify" />
+            <VerifyForm id="home-verify" locale={locale} />
           </Reveal>
         </div>
       </section>
@@ -192,18 +205,16 @@ export default function Home() {
         <Stagger className={`${container} text-center`} step={90}>
           <DiamondRule />
           <h2 id="closing-title" className="mx-auto mt-5 max-w-2xl text-3xl font-black leading-tight text-ink sm:text-4xl">
-            بیایید با هم، یادگیری را بهتر کنیم
+            {t.home.closingTitle}
           </h2>
-          <p className="mx-auto mt-4 max-w-xl leading-8 text-ink-2">
-            معلم هستید، مدرسه‌ای را اداره می‌کنید یا فقط به آموزش علاقه دارید؟ خوشحال می‌شیم از شما بشنویم.
-          </p>
+          <p className="mx-auto mt-4 max-w-xl leading-8 text-ink-2">{t.home.closingLead}</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Link href="/contact-us/" className={btnPrimary}>
-              ارسال پیام
+            <Link href={route("/contact-us/")} className={btnPrimary}>
+              {t.home.sendMessage}
               <ArrowForward className="size-4" />
             </Link>
-            <Link href="/about-us/" className={btnSecondary}>
-              بیشتر دربارهٔ ما
+            <Link href={route("/about-us/")} className={btnSecondary}>
+              {t.home.moreAboutUs}
             </Link>
           </div>
         </Stagger>

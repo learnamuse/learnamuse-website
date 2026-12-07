@@ -1,0 +1,455 @@
+/**
+ * UI dictionary: every interface string that is not page copy from /content (labels, buttons,
+ * aria-labels, screen-reader text, headings written in components, metadata titles).
+ *
+ * - `fa` is the exact Persian text the site has always shown. Don't reword it here by accident:
+ *   the Persian pages must stay byte-for-byte the same.
+ * - `en` is typed as `Dictionary` (= typeof fa), so a missing or extra key fails `npm run typecheck`.
+ * - Strings only (no functions), so a slice can be passed as props to client components.
+ *   Placeholders look like {name}; fill them with fill() / countLabel() from components/ui/format.ts.
+ *   Count phrases are { one, other } pairs (Persian uses the same text for both).
+ *
+ * Pure module (no "server-only"); server components call getDictionary(locale).
+ */
+import type { Locale } from "./config";
+
+const fa = {
+  common: {
+    skipToContent: "پرش به محتوای اصلی",
+    homeAria: "{name} — صفحهٔ اصلی",
+    newWindow: "(در پنجرهٔ جدید باز می‌شود)",
+    opensInBale: "(در بله، در زبانهٔ تازه باز می‌شود)",
+    breadcrumbs: "مسیر صفحه",
+    home: "خانه",
+    certificates: "گواهی‌ها",
+    verifyCertificate: "استعلام گواهی",
+    getInTouch: "با ما در ارتباط باشید",
+    messageOnTelegram: "پیام در تلگرام",
+    keyFeatures: "ویژگی‌های کلیدی",
+    /** Separator between items in a run-in list. */
+    listSeparator: "، ",
+  },
+  header: {
+    mainNav: "منوی اصلی",
+    mobileNav: "منوی موبایل",
+    cta: "همکاری با ما",
+    openMenu: "باز کردن منو",
+    closeMenu: "بستن منو",
+  },
+  footer: {
+    contactWays: "راه‌های ارتباطی",
+    footerNav: "پیوندهای پانویس",
+    pages: "صفحه‌ها",
+    botOnBale: "ربات لرناموز در بله",
+    membersOnly: "(ویژهٔ اعضا)",
+    social: "شبکه‌های اجتماعی",
+    certificatesBlurb: "اصالت گواهی‌های صادرشده توسط لرناموز را آنلاین بررسی کنید.",
+  },
+  notFound: {
+    title: "صفحه پیدا نشد",
+    code: "۴۰۴",
+    heading: "این صفحه پیدا نشد",
+    body: "شاید نشانی اشتباه تایپ شده یا صفحه جابه‌جا شده باشد. اگر دنبال یک گواهی هستید، از بخش استعلام کمک بگیرید.",
+    goHome: "رفتن به صفحهٔ اصلی",
+  },
+  home: {
+    featuresTitle: "نگاه ما به یادگیری",
+    featuresLead: "سه ایده‌ای که پشت هر کاری است که در لرناموز انجام می‌دیم.",
+    verifyLead:
+      "هر گواهی لرناموز یک صفحهٔ اختصاصی و نشانی ثابت دارد. نام دارندهٔ گواهی را جست‌وجو کنید تا اصالتش را ببینید.",
+    closingTitle: "بیایید با هم، یادگیری را بهتر کنیم",
+    closingLead: "معلم هستید، مدرسه‌ای را اداره می‌کنید یا فقط به آموزش علاقه دارید؟ خوشحال می‌شیم از شما بشنویم.",
+    sendMessage: "ارسال پیام",
+    moreAboutUs: "بیشتر دربارهٔ ما",
+    playAnimation: "پخش انیمیشن",
+    pauseAnimation: "توقف انیمیشن",
+  },
+  about: {
+    valuesTitle: "اهداف و ارزش‌های ما",
+    closingAria: "سخن پایانی",
+    signature: "— تیم {name}",
+  },
+  contact: {
+    description:
+      "ارتباط با تیم لرناموز از راه پشتیبانی تلگرام، برای پرسش، پیشنهاد یا درخواست همکاری. اعضای ربات لرناموز در بله می‌توانند از بخش پشتیبانی ربات هم استفاده کنند.",
+    eyebrow: "خوشحال می‌شیم از شما بشنویم",
+    lead: "{cta} برای پرسش، پیشنهاد یا درخواست همکاری، در تلگرام به پشتیبانی لرناموز پیام بدهید.",
+    channelsTitle: "راه ارتباط با ما",
+    telegramTitle: "پشتیبانی لرناموز در تلگرام",
+    telegramBody: "پرسش، پیشنهاد، درخواست همکاری و هماهنگی مدارس",
+    baleTitle: "پشتیبانی داخل ربات بله",
+    baleBadge: "ویژهٔ اعضای ربات",
+    baleBody: "اگر در ربات لرناموز عضو هستید، از بخش «☎️ پشتیبانی و گفتگوها» پیام بدهید.",
+    howTitle: "پشتیبانی لرناموز چطور کار می‌کند؟",
+    howTelegram: {
+      before: "بازدیدکنندگان وب‌سایت از راه ",
+      strong: "پشتیبانی تلگرام",
+      after: " با ما در ارتباط هستند؛ پیام بدهید تا پاسخ‌تان را همان‌جا بگیرید.",
+    },
+    howBale:
+      "اعضای ربات لرناموز در بله، پیشنهاد، درخواست یا شکایت‌شان را در بخش «☎️ پشتیبانی و گفتگوها» ثبت می‌کنند؛ پاسخ‌ها در همان گفتگو می‌ماند و قابل پیگیری است.",
+    howTime: "تیم پشتیبانی در اسرع وقت پاسخ می‌دهد.",
+    topicsTitle: "دربارهٔ چه چیزی با ما در ارتباط باشید؟",
+    topics: {
+      learners: {
+        title: "آموزندگان و خانواده‌ها",
+        body: "پرسش‌تان دربارهٔ کلاس‌ها و ثبت‌نام را در تلگرام بفرستید. اگر عضو ربات لرناموز هستید، بخش «☎️ پشتیبانی و گفتگوها» در ربات هم در دسترس شماست.",
+      },
+      teachers: {
+        title: "آموزگاران",
+        body: "اگر می‌خواهید با لرناموز همکاری آموزشی داشته باشید، در تلگرام به ما پیام بدهید و کمی از تجربه و زمینهٔ تدریس‌تان بگویید.",
+      },
+      schools: {
+        title: "مدارس و آموزشگاه‌ها",
+        body: "برای همکاری مدرسه‌ها و آموزشگاه‌ها و راه‌اندازی ربات و پنل اختصاصی، در تلگرام پیام بگذارید تا برای هماهنگی با شما در ارتباط باشیم.",
+      },
+    },
+  },
+  bot: {
+    ogImageAlt: "خرس سبز لرناموز با گوشی و لوگوی لرناموز",
+    searchInBale: "یا در بله جست‌وجو کنید:",
+    videoUnsupported: "مرورگر شما پخش ویدئو را پشتیبانی نمی‌کند.",
+    videoDownload: "دانلود ویدئو",
+    /** Shown on the English page only: the bot itself speaks Persian. Empty in Persian. */
+    languageNote: "",
+    rolesAria: "نقش‌ها در ربات لرناموز",
+    moreAboutBot: "بیشتر دربارهٔ ربات",
+    notes: {
+      reminders: { title: "یادآوری جلسه", body: "زمان جلسه‌ها به تقویم شمسی" },
+      payment: { title: "پرداخت ساده", body: "فاکتور و پرداخت در همان گفتگو" },
+      certificate: { title: "گواهی پایان دوره", body: "مستقیم در بله برایتان می‌آید" },
+    },
+    bear: {
+      wave: "خرس سبز لرناموز با هدست، دست تکان می‌دهد و سلام می‌کند",
+      idle: "خرس سبز لرناموز با هدست ایستاده و به شما لبخند می‌زند",
+      point: "خرس سبز لرناموز با هدست، گوشی هوشمند لرناموز را نشان می‌دهد",
+    },
+    chat: {
+      typing: "در حال نوشتن…",
+      composer: "پیام…",
+      botSays: "ربات: ",
+      youSay: "شما: ",
+      file: " (فایل: {file})",
+      buttons: " — دکمه‌ها: {buttons}",
+    },
+  },
+  certificates: {
+    title: "استعلام گواهی‌ها",
+    description: "اصالت گواهی‌های صادرشده توسط لرناموز را با جست‌وجوی نام دارندهٔ گواهی بررسی کنید.",
+    eyebrow: "گواهی‌های لرناموز",
+    lead: "هر گواهی لرناموز یک صفحهٔ اختصاصی با نشانی ثابت روی همین وب‌سایت دارد. اگر گواهی‌ای در این فهرست باشد، یعنی توسط لرناموز صادر شده است.",
+    searchAria: "جست‌وجوی گواهی",
+    coursesTitle: "دوره‌ها و کارگاه‌ها",
+    courseCount: { one: "{n} دوره", other: "{n} دوره" },
+    heldOn: "تاریخ برگزاری",
+    durationShort: "مدت",
+    certificateCountLabel: "تعداد گواهی",
+    certificateCount: { one: "{n} گواهی", other: "{n} گواهی" },
+    viewGraduates: "مشاهدهٔ دانش‌آموختگان",
+  },
+  course: {
+    description: "{title} {partnerLabel}، {date} — فهرست دانش‌آموختگان و گواهی‌ها.",
+    eyebrow: "{course} Workshop",
+    badgeAlt: "نشان گواهی کارگاه",
+    duration: "مدت آموزش",
+    graduates: "دانش‌آموختگان",
+    graduateCount: { one: "{n} نفر", other: "{n} نفر" },
+    tools: "ابزارها",
+    toolCount: { one: "{n} ابزار", other: "{n} ابزار" },
+    toolsTitle: "ابزارهایی که آموزش داده شد",
+    toolsLead: { one: "کار عملی با {n} ابزار هوش مصنوعی برای آموزش و تولید محتوا.", other: "کار عملی با {n} ابزار هوش مصنوعی برای آموزش و تولید محتوا." },
+    graduatesLead: {
+      one: "{n} گواهی صادرشده. برای دیدن هر گواهی، روی نام دارندهٔ آن بزنید.",
+      other: "{n} گواهی صادرشده. برای دیدن هر گواهی، روی نام دارندهٔ آن بزنید.",
+    },
+    photoAlt: "تصویر گواهی {name}",
+  },
+  certificate: {
+    title: "گواهی {name} | {course}",
+    ogImageAlt: "گواهی {name}",
+    description: "{who} «{course}» را {partnerLabel} در {date} با موفقیت گذرانده‌اند. گواهی صادرشده توسط {brand}.",
+    heading: "گواهی {name}",
+    valid: "گواهی معتبر — صادرشده توسط {brand}",
+    shareTitle: "گواهی {name} – {brand}",
+    shareText: "گواهی «{course}» — {name}",
+    holder: "دارندهٔ گواهی",
+    altName: "نام لاتین",
+    course: "دوره",
+    partner: "همکار آموزشی",
+    issuedOn: "تاریخ صدور",
+    duration: "مدت آموزش",
+    verifyUrl: "نشانی اعتبارسنجی",
+    photoAlt: "نسخهٔ تصویری گواهی {name} ({altName})",
+    photoCaption: "نسخهٔ تصویری گواهی صادرشده",
+    viewFull: "مشاهده در اندازهٔ کامل",
+    detailsTitle: "مشخصات گواهی",
+    backToCourse: "بازگشت به صفحهٔ دوره",
+    actions: {
+      print: "چاپ یا PDF",
+      copy: "کپی پیوند",
+      share: "اشتراک‌گذاری",
+      copied: "پیوند گواهی کپی شد.",
+      copyFailed: "کپی نشد؛ لطفاً نشانی را از نوار مرورگر بردارید.",
+    },
+    document: {
+      aria: "گواهی {name}",
+      id: "شناسهٔ گواهی",
+      heading: "گواهی پایان دوره",
+      /** The same heading in the other language, shown small under the main one. */
+      subheading: "Certificate of Completion",
+      certifies: "بدین‌وسیله گواهی می‌شود که",
+      /** Sentence around the course title: before + <strong>{quoted}</strong> + after. */
+      body: {
+        before: "",
+        quoted: "«{course}»",
+        after: " را که {partnerLabel} برگزار شد، به مدت {duration} با موفقیت گذرانده‌اند.",
+      },
+      tools: "ابزارهای آموزش‌داده‌شده:",
+      badgeAlt: "نشان طلایی گواهی",
+      verify: "اعتبارسنجی گواهی",
+      qrAria: "کد QR نشانی اعتبارسنجی: {url}",
+    },
+  },
+  search: {
+    label: "نام دارندهٔ گواهی را بنویسید",
+    placeholder: "مثلاً «رحیمی» یا «Rahimi»",
+    clear: "پاک کردن جست‌وجو",
+    hint: "جست‌وجو روی همین صفحه انجام می‌شود و به نوشتن «ي/ی»، «ك/ک» یا نیم‌فاصله حساس نیست.",
+    results: { one: "{n} گواهی پیدا شد", other: "{n} گواهی پیدا شد" },
+    noResults: "گواهی‌ای با این نام پیدا نشد.",
+    noResultsHelp: {
+      before: "املای نام را بررسی کنید یا فقط نام خانوادگی را بنویسید. اگر مطمئنید گواهی‌تان باید اینجا باشد، از صفحهٔ ",
+      link: "ارتباط با ما",
+      after: " خبرمان کنید.",
+    },
+  },
+  verify: {
+    label: "نام دارندهٔ گواهی",
+    placeholder: "نام و نام خانوادگی (فارسی یا انگلیسی)",
+    submit: "استعلام",
+  },
+};
+
+export type Dictionary = typeof fa;
+
+const en: Dictionary = {
+  common: {
+    skipToContent: "Skip to main content",
+    homeAria: "{name} home page",
+    newWindow: "(opens in a new window)",
+    opensInBale: "(opens Bale in a new tab)",
+    breadcrumbs: "Breadcrumb",
+    home: "Home",
+    certificates: "Certificates",
+    verifyCertificate: "Verify a certificate",
+    getInTouch: "Get in touch",
+    messageOnTelegram: "Message us on Telegram",
+    keyFeatures: "Key features",
+    listSeparator: ", ",
+  },
+  header: {
+    mainNav: "Main menu",
+    mobileNav: "Mobile menu",
+    cta: "Work with us",
+    openMenu: "Open menu",
+    closeMenu: "Close menu",
+  },
+  footer: {
+    contactWays: "Get in touch",
+    footerNav: "Footer links",
+    pages: "Pages",
+    botOnBale: "Learnamuse bot on Bale",
+    membersOnly: "(members only)",
+    social: "Social media",
+    certificatesBlurb: "Check online that a certificate was really issued by Learnamuse.",
+  },
+  notFound: {
+    title: "Page not found",
+    code: "404",
+    heading: "We couldn’t find that page",
+    body: "The address may have a typo, or the page may have moved. Looking for a certificate? Try our certificate check.",
+    goHome: "Go to the home page",
+  },
+  home: {
+    featuresTitle: "How we see learning",
+    featuresLead: "Three ideas behind everything we do at Learnamuse.",
+    verifyLead:
+      "Every Learnamuse certificate has its own page at a permanent address. Search for the holder’s name to confirm it’s genuine.",
+    closingTitle: "Let’s make learning better, together",
+    closingLead: "Are you a teacher, do you run a school, or do you simply care about education? We’d love to hear from you.",
+    sendMessage: "Send us a message",
+    moreAboutUs: "More about us",
+    playAnimation: "Play animation",
+    pauseAnimation: "Pause animation",
+  },
+  about: {
+    valuesTitle: "Our goals and values",
+    closingAria: "A closing word",
+    signature: "— The {name} team",
+  },
+  contact: {
+    description:
+      "Reach the Learnamuse team through Telegram support with questions, ideas or partnership requests. Members of the Learnamuse bot on Bale can also use the bot’s own support section.",
+    eyebrow: "We’d love to hear from you",
+    lead: "{cta} For questions, ideas or partnership requests, message Learnamuse support on Telegram.",
+    channelsTitle: "How to reach us",
+    telegramTitle: "Learnamuse support on Telegram",
+    telegramBody: "Questions, ideas, partnership requests and school arrangements",
+    baleTitle: "Support inside the Bale bot",
+    baleBadge: "Bot members only",
+    baleBody: "Already a member of the Learnamuse bot? Send us a message from its “☎️ Support and chats” section.",
+    howTitle: "How does Learnamuse support work?",
+    howTelegram: {
+      before: "Website visitors reach us through ",
+      strong: "Telegram support",
+      after: ". Send a message and you’ll get your reply right there.",
+    },
+    howBale:
+      "Members of the Learnamuse bot on Bale send ideas, requests or complaints from the “☎️ Support and chats” section. Replies stay in the same conversation, so it’s easy to follow up.",
+    howTime: "Our support team replies as soon as they can.",
+    topicsTitle: "What can you contact us about?",
+    topics: {
+      learners: {
+        title: "Learners and families",
+        body: "Send your questions about classes and sign-up on Telegram. If you’re a member of the Learnamuse bot, its “☎️ Support and chats” section is open to you too.",
+      },
+      teachers: {
+        title: "Teachers",
+        body: "Would you like to teach with Learnamuse? Message us on Telegram and tell us a little about your experience and what you teach.",
+      },
+      schools: {
+        title: "Schools and learning centers",
+        body: "For school and learning-center partnerships, or to set up your own bot and panel, leave us a message on Telegram and we’ll get in touch to plan the details.",
+      },
+    },
+  },
+  bot: {
+    ogImageAlt: "The green Learnamuse bear holding a phone, next to the Learnamuse logo",
+    searchInBale: "Or search in Bale:",
+    videoUnsupported: "Your browser can’t play this video.",
+    videoDownload: "Download the video",
+    languageNote: "Good to know: the bot itself speaks Persian. The button labels on this page are translated so you can follow along.",
+    rolesAria: "Roles in the Learnamuse bot",
+    moreAboutBot: "More about the bot",
+    notes: {
+      reminders: { title: "Session reminders", body: "Persian-calendar dates" },
+      payment: { title: "Easy payment", body: "Invoice and payment in the same chat" },
+      certificate: { title: "Certificate of completion", body: "Delivered straight to you in Bale" },
+    },
+    bear: {
+      wave: "The green Learnamuse bear in a headset, waving hello",
+      idle: "The green Learnamuse bear in a headset, standing and smiling at you",
+      point: "The green Learnamuse bear in a headset, showing the Learnamuse smartphone",
+    },
+    chat: {
+      typing: "typing…",
+      composer: "Message…",
+      botSays: "Bot: ",
+      youSay: "You: ",
+      file: " (file: {file})",
+      buttons: " — buttons: {buttons}",
+    },
+  },
+  certificates: {
+    title: "Verify a certificate",
+    description: "Check that a certificate was issued by Learnamuse by searching for the holder’s name.",
+    eyebrow: "Learnamuse certificates",
+    lead: "Every Learnamuse certificate has its own page at a permanent address on this website. If a certificate is listed here, it was issued by Learnamuse.",
+    searchAria: "Certificate search",
+    coursesTitle: "Courses and workshops",
+    courseCount: { one: "{n} course", other: "{n} courses" },
+    heldOn: "Held on",
+    durationShort: "Length",
+    certificateCountLabel: "Certificates issued",
+    certificateCount: { one: "{n} certificate", other: "{n} certificates" },
+    viewGraduates: "See the graduates",
+  },
+  course: {
+    description: "{title}, held in partnership with {partner} on {date}: graduates and certificates.",
+    eyebrow: "{course} Workshop",
+    badgeAlt: "Workshop certificate badge",
+    duration: "Length",
+    graduates: "Graduates",
+    graduateCount: { one: "{n} person", other: "{n} people" },
+    tools: "Tools",
+    toolCount: { one: "{n} tool", other: "{n} tools" },
+    toolsTitle: "Tools we taught",
+    toolsLead: {
+      one: "Hands-on practice with {n} AI tool for teaching and creating content.",
+      other: "Hands-on practice with {n} AI tools for teaching and creating content.",
+    },
+    graduatesLead: {
+      one: "{n} certificate issued. Tap a name to see the certificate.",
+      other: "{n} certificates issued. Tap a name to see that person’s certificate.",
+    },
+    photoAlt: "Certificate of {name}",
+  },
+  certificate: {
+    title: "Certificate: {name} | {course}",
+    ogImageAlt: "Certificate of {name}",
+    description: "{who} successfully completed “{course}”, held in partnership with {partner}, on {date}. Certificate issued by {brand}.",
+    heading: "Certificate of {name}",
+    valid: "Valid certificate, issued by {brand}",
+    shareTitle: "Certificate of {name} – {brand}",
+    shareText: "“{course}” certificate — {name}",
+    holder: "Certificate holder",
+    altName: "Name in Persian",
+    course: "Course",
+    partner: "Partner school",
+    issuedOn: "Issued on",
+    duration: "Length",
+    verifyUrl: "Verification address",
+    photoAlt: "Image of the certificate issued to {name} ({altName})",
+    photoCaption: "Image of the issued certificate",
+    viewFull: "View full size",
+    detailsTitle: "Certificate details",
+    backToCourse: "Back to the course page",
+    actions: {
+      print: "Print or save as PDF",
+      copy: "Copy link",
+      share: "Share",
+      copied: "Certificate link copied.",
+      copyFailed: "Couldn’t copy. Please copy the address from your browser’s address bar.",
+    },
+    document: {
+      aria: "Certificate of {name}",
+      id: "Certificate ID",
+      heading: "Certificate of Completion",
+      subheading: "گواهی پایان دوره",
+      certifies: "This is to certify that",
+      body: {
+        before: "has successfully completed ",
+        quoted: "“{course}”",
+        after: ", held in partnership with {partner}, with {duration} of training.",
+      },
+      tools: "Tools covered:",
+      badgeAlt: "Gold certificate badge",
+      verify: "Verify this certificate",
+      qrAria: "QR code for the verification address: {url}",
+    },
+  },
+  search: {
+    label: "Type the certificate holder’s name",
+    placeholder: "For example “Rahimi” or «رحیمی»",
+    clear: "Clear search",
+    hint: "The search runs right on this page. You can type the name in English or Persian.",
+    results: { one: "{n} certificate found", other: "{n} certificates found" },
+    noResults: "No certificate found with that name.",
+    noResultsHelp: {
+      before: "Check the spelling, or try just the family name. If you’re sure your certificate should be here, let us know on our ",
+      link: "contact page",
+      after: ".",
+    },
+  },
+  verify: {
+    label: "Certificate holder’s name",
+    placeholder: "Full name",
+    submit: "Verify",
+  },
+};
+
+const DICTIONARIES: Record<Locale, Dictionary> = { fa, en };
+
+export function getDictionary(locale: Locale): Dictionary {
+  return DICTIONARIES[locale];
+}

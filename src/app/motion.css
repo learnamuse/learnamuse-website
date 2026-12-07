@@ -205,16 +205,16 @@
  * Micro-interactions
  * ------------------------------------------------------------------------- */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  /* Arrow icons nudge the way they point. */
+  /* Arrow icons nudge the way they point (forward = left in RTL, right in LTR). */
   :where(a, button, summary) [data-icon="forward"],
   :where(a, button, summary) [data-icon="back"] {
     transition: translate 0.3s var(--ease-out);
   }
   :where(a, button, summary):hover [data-icon="forward"] {
-    translate: -3px 0;
+    translate: calc(var(--motion-dir) * 3px) 0;
   }
   :where(a, button, summary):hover [data-icon="back"] {
-    translate: 3px 0;
+    translate: calc(var(--motion-dir) * -3px) 0;
   }
 }
 

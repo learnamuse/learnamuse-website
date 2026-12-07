@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { bot, site } from "@/lib/content";
-import { ogBase } from "@/lib/seo";
+import { getBot, getSite, type BotPage } from "@/lib/content";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { localizedRoute, type Locale } from "@/lib/i18n/config";
+import { ogBase, pageAlternates } from "@/lib/seo";
 import { absoluteUrl, asset } from "@/lib/url";
 import { container, btnPrimary, btnSecondary, eyebrow as eyebrowCls } from "@/components/ui/styles";
 import { Diamond, DiamondRule } from "@/components/ui/Diamond";
 import { NumberBadge } from "@/components/ui/NumberBadge";
-import { ArrowForward, Check, External, ShieldCheck, School } from "@/components/ui/icons";
+import { ArrowForward, Check, External, Info, ShieldCheck, School } from "@/components/ui/icons";
 import { Bear } from "@/components/bot/Bear";
 import { ChatDemo } from "@/components/bot/ChatDemo";
 import { RoleTabs } from "@/components/bot/RoleTabs";
@@ -16,33 +18,37 @@ import styles from "@/components/bot/bot.module.css";
 const ROUTE = "/bale-bot/";
 const OG_IMAGE = "/images/bot/og-bale-bot.png";
 
-export const metadata: Metadata = {
-  title: bot.meta.title,
-  description: bot.meta.description,
-  alternates: { canonical: absoluteUrl(ROUTE) },
-  openGraph: {
-    ...ogBase,
-    url: absoluteUrl(ROUTE),
-    title: `${bot.meta.title} – ${site.name}`,
+export function baleBotMetadata(locale: Locale): Metadata {
+  const bot = getBot(locale);
+  const site = getSite(locale);
+  return {
+    title: bot.meta.title,
     description: bot.meta.description,
-    images: [
-      {
-        url: absoluteUrl(OG_IMAGE),
-        width: 1200,
-        height: 630,
-        alt: "خرس سبز لرناموز با گوشی و لوگوی لرناموز",
-      },
-    ],
-  },
-};
+    alternates: pageAlternates(ROUTE, locale),
+    openGraph: {
+      ...ogBase(locale),
+      url: absoluteUrl(localizedRoute(ROUTE, locale)),
+      title: `${bot.meta.title} – ${site.name}`,
+      description: bot.meta.description,
+      images: [
+        {
+          url: absoluteUrl(OG_IMAGE),
+          width: 1200,
+          height: 630,
+          alt: getDictionary(locale).bot.ogImageAlt,
+        },
+      ],
+    },
+  };
+}
 
 /** Primary call to action: opens the bot in Bale (new tab). */
-function BotLink({ className = btnPrimary, label = bot.hero.primaryCta }: { className?: string; label?: string }) {
+function BotLink({ bot, srLabel, className = btnPrimary }: { bot: BotPage; srLabel: string; className?: string }) {
   return (
     <a href={bot.botUrl} target="_blank" rel="noopener" className={className}>
-      {label}
+      {bot.hero.primaryCta}
       <External className="size-4" />
-      <span className="sr-only">(در بله، در زبانهٔ تازه باز می‌شود)</span>
+      <span className="sr-only">{srLabel}</span>
     </a>
   );
 }
@@ -74,7 +80,10 @@ function SectionHead({
   );
 }
 
-export default function BaleBotPage() {
+export function BaleBotPage({ locale }: { locale: Locale }) {
+  const bot = getBot(locale);
+  const site = getSite(locale);
+  const t = getDictionary(locale);
   const { hero, chat, steps, video, roles, certificates, schools, faq, finalCta } = bot;
 
   return (
@@ -115,19 +124,25 @@ export default function BaleBotPage() {
             <p className="mx-auto mt-7 max-w-xl text-base leading-8 text-ink-2 sm:text-lg sm:leading-9 lg:mx-0">{hero.lead}</p>
 
             <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-              <BotLink className={`${btnPrimary} px-6 py-3.5 shadow-card`} />
+              <BotLink bot={bot} srLabel={t.common.opensInBale} className={`${btnPrimary} px-6 py-3.5 shadow-card`} />
               <a href="#how" className={btnSecondary}>
                 {hero.secondaryCta}
               </a>
             </div>
             <p className="mt-4 text-sm text-ink-3">
-              یا در بله جست‌وجو کنید:{" "}
+              {t.bot.searchInBale}{" "}
               <span dir="ltr" className="font-bold text-brand-strong">
                 {bot.botHandle}
               </span>
             </p>
+            {t.bot.languageNote && (
+              <p className="mx-auto mt-3 flex max-w-xl items-start justify-center gap-2 text-xs leading-6 text-ink-3 lg:mx-0 lg:justify-start">
+                <Info className="mt-1 size-3.5 shrink-0" />
+                <span>{t.bot.languageNote}</span>
+              </p>
+            )}
 
-            <ul className="mt-8 flex flex-wrap justify-center gap-2 lg:justify-start" aria-label="ویژگی‌های کلیدی">
+            <ul className="mt-8 flex flex-wrap justify-center gap-2 lg:justify-start" aria-label={t.common.keyFeatures}>
               {hero.chips.map((c) => (
                 <li
                   key={c}
@@ -142,10 +157,17 @@ export default function BaleBotPage() {
 
           {/* phone with the animated chat, and the bear waving beside it */}
           <div className="motion-enter flex items-end justify-center [--enter-base:260ms] [--enter-step:160ms]">
-            <ChatDemo chat={chat} logo={site.logo.mark} className="w-[14.75rem] flex-none sm:w-[19rem] lg:w-[20rem]" />
-            {/* RTL: the phone comes first (right), the bear stands at its left, overlapping only the frame */}
+            <ChatDemo
+              chat={chat}
+              logo={site.logo.mark}
+              labels={t.bot.chat}
+              listSeparator={t.common.listSeparator}
+              className="w-[14.75rem] flex-none sm:w-[19rem] lg:w-[20rem]"
+            />
+            {/* The phone comes first (right in RTL, left in LTR); the bear stands after it, overlapping only the frame */}
             <Bear
               pose="wave"
+              locale={locale}
               preload
               sizes="(min-width: 1024px) 216px, (min-width: 640px) 176px, 108px"
               className="relative z-10 -ms-3 mb-9 w-[6.25rem] flex-none sm:-ms-6 sm:w-[11rem] lg:-ms-8 lg:w-[13.5rem]"
@@ -175,7 +197,7 @@ export default function BaleBotPage() {
                   delay={i * 90}
                   className="group relative flex h-full items-start gap-4 rounded-card border border-line bg-surface p-5 shadow-card sm:flex-col sm:items-center sm:p-6 sm:text-center"
                 >
-                  <NumberBadge value={i + 1} size="md" className="sm:[--nb-font:1.5rem] sm:[--nb-size:3.5rem]" />
+                  <NumberBadge value={i + 1} locale={locale} size="md" className="sm:[--nb-font:1.5rem] sm:[--nb-size:3.5rem]" />
                   <div>
                     <h3 className="text-lg font-black text-ink">{s.title}</h3>
                     <p className="mt-1.5 text-[0.95rem] leading-7 text-ink-2 sm:mt-2">{s.body}</p>
@@ -207,9 +229,9 @@ export default function BaleBotPage() {
               aria-label={video.title}
             >
               <source src={asset(video.src)} type="video/mp4" />
-              مرورگر شما پخش ویدئو را پشتیبانی نمی‌کند.{" "}
+              {t.bot.videoUnsupported}{" "}
               <a href={asset(video.src)} className="underline">
-                دانلود ویدئو
+                {t.bot.videoDownload}
               </a>
             </video>
             <p className="mt-3 text-center text-sm text-ink-3">{video.duration}</p>
@@ -222,7 +244,7 @@ export default function BaleBotPage() {
         <div className={container}>
           <SectionHead id="roles-title" eyebrow={roles.eyebrow} title={roles.title} lead={roles.lead} />
           <div className="mt-10">
-            <RoleTabs roles={roles.items} />
+            <RoleTabs roles={roles.items} label={t.bot.rolesAria} />
           </div>
         </div>
       </section>
@@ -255,12 +277,12 @@ export default function BaleBotPage() {
                     </li>
                   ))}
                 </ul>
-                <Link href="/certificates/" className={`${btnPrimary} mt-8`}>
+                <Link href={localizedRoute("/certificates/", locale)} className={`${btnPrimary} mt-8`}>
                   {certificates.cta}
                   <ArrowForward className="size-4" />
                 </Link>
               </div>
-              <Bear pose="point" slow sizes="(min-width: 1024px) 400px, 72vw" className="mx-auto w-[72%] max-w-[22rem] lg:w-full" />
+              <Bear pose="point" locale={locale} slow sizes="(min-width: 1024px) 400px, 72vw" className="mx-auto w-[72%] max-w-[22rem] lg:w-full" />
             </div>
           </Reveal>
         </div>
@@ -280,7 +302,7 @@ export default function BaleBotPage() {
                   </li>
                 ))}
               </ul>
-              <Link href="/contact-us/" className={`${btnPrimary} mt-8`}>
+              <Link href={localizedRoute("/contact-us/", locale)} className={`${btnPrimary} mt-8`}>
                 <School className="size-5" />
                 {schools.cta}
               </Link>
@@ -292,8 +314,8 @@ export default function BaleBotPage() {
                     delay={i * 80}
                     className="group relative h-full overflow-hidden rounded-card border border-line bg-surface p-6 shadow-card"
                   >
-                    <span className="absolute inset-x-0 top-0 h-1 bg-linear-to-l from-brand to-secondary" aria-hidden="true" />
-                    <NumberBadge value={i + 1} variant="soft" />
+                    <span className="absolute inset-x-0 top-0 h-1 bg-linear-to-l from-brand to-secondary ltr:bg-linear-to-r" aria-hidden="true" />
+                    <NumberBadge value={i + 1} locale={locale} variant="soft" />
                     <h3 className="mt-3 text-lg font-black text-ink">{m.title}</h3>
                     <p className="mt-2 leading-7 text-ink-2">{m.body}</p>
                   </Reveal>
@@ -334,7 +356,7 @@ export default function BaleBotPage() {
                   <p>{f.a}</p>
                   {f.link && (
                     <Link
-                      href={f.link.href}
+                      href={localizedRoute(f.link.href, locale)}
                       className="mt-2 inline-flex items-center gap-1.5 font-bold text-brand-strong underline decoration-brand/40 decoration-2 underline-offset-4 hover:decoration-brand"
                     >
                       {f.link.label}
@@ -361,13 +383,13 @@ export default function BaleBotPage() {
                 </h2>
                 <p className="mx-auto mt-4 max-w-xl leading-8 text-ink-2 sm:text-lg sm:leading-9 lg:mx-0">{finalCta.body}</p>
                 <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-                  <BotLink className={`${btnPrimary} px-6 py-3.5 shadow-card`} />
-                  <Link href="/contact-us/" className={btnSecondary}>
+                  <BotLink bot={bot} srLabel={t.common.opensInBale} className={`${btnPrimary} px-6 py-3.5 shadow-card`} />
+                  <Link href={localizedRoute("/contact-us/", locale)} className={btnSecondary}>
                     {finalCta.secondary}
                   </Link>
                 </div>
               </div>
-              <Bear pose="idle" sizes="(min-width: 1024px) 320px, 220px" className="mx-auto w-[13.5rem] sm:w-[16rem] lg:w-[19rem]" />
+              <Bear pose="idle" locale={locale} sizes="(min-width: 1024px) 320px, 220px" className="mx-auto w-[13.5rem] sm:w-[16rem] lg:w-[19rem]" />
             </div>
           </Reveal>
         </div>

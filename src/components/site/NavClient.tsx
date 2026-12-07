@@ -5,11 +5,16 @@ import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { Close, Menu, ArrowForward } from "@/components/ui/icons";
 import { Diamond } from "@/components/ui/Diamond";
+import { LanguageToggle } from "@/components/i18n";
+import type { Locale } from "@/lib/i18n/config";
 import type { NavItem } from "./nav";
 
+export type MobileMenuLabels = { cta: string; mobileNav: string; openMenu: string; closeMenu: string };
+
+/** Home ("/" or "/en/") matches only itself; other items also match their sub-pages. */
 function isActive(pathname: string, route: string) {
   const p = pathname.endsWith("/") ? pathname : `${pathname}/`;
-  return route === "/" ? p === "/" : p.startsWith(route);
+  return route === "/" || route === "/en/" ? p === route : p.startsWith(route);
 }
 
 export function NavLinks({ items }: { items: NavItem[] }) {
@@ -36,7 +41,17 @@ export function NavLinks({ items }: { items: NavItem[] }) {
   );
 }
 
-export function MobileMenu({ items }: { items: NavItem[] }) {
+export function MobileMenu({
+  items,
+  locale,
+  contactRoute,
+  labels,
+}: {
+  items: NavItem[];
+  locale: Locale;
+  contactRoute: string;
+  labels: MobileMenuLabels;
+}) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname() ?? "/";
   const panelId = useId();
@@ -70,7 +85,7 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
         <span key={open ? "close" : "menu"} className={`inline-flex ${open ? "icon-swap" : ""}`}>
           {open ? <Close className="size-5" /> : <Menu className="size-5" />}
         </span>
-        <span className="sr-only">{open ? "بستن منو" : "باز کردن منو"}</span>
+        <span className="sr-only">{open ? labels.closeMenu : labels.openMenu}</span>
       </button>
 
       <div
@@ -79,7 +94,7 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
         data-open={open}
         className="mobile-panel absolute inset-x-0 top-full border-b border-line bg-bg shadow-card"
       >
-        <nav aria-label="منوی موبایل" className="mx-auto max-w-6xl px-4 pb-6 pt-3">
+        <nav aria-label={labels.mobileNav} className="mx-auto max-w-6xl px-4 pb-6 pt-3">
           <ul className="divide-y divide-line">
             {items.map((item) => {
               const active = isActive(pathname, item.route);
@@ -103,12 +118,13 @@ export function MobileMenu({ items }: { items: NavItem[] }) {
               );
             })}
           </ul>
+          <LanguageToggle locale={locale} variant="menu" className="mt-4" />
           <Link
-            href="/contact-us/"
+            href={contactRoute}
             onClick={() => setOpen(false)}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3.5 font-bold text-brand-ink transition-[background-color,color,scale] duration-200 hover:bg-brand-strong hover:text-white motion-safe:active:scale-[0.98]"
           >
-            همکاری با ما
+            {labels.cta}
             <ArrowForward className="size-4" />
           </Link>
         </nav>

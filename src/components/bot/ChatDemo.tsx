@@ -3,10 +3,13 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { BotPage } from "@/lib/schemas";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
+import { fill } from "@/components/ui/format";
 import styles from "./bot.module.css";
 
 type Chat = BotPage["chat"];
 type Message = Chat["messages"][number];
+type ChatLabels = Dictionary["bot"]["chat"];
 
 /** Pauses (ms): how long the bot "types", how long before the user answers, and the rest before looping. */
 const TYPING_MS = 1100;
@@ -28,7 +31,20 @@ const prefersStill = () => window.matchMedia(REDUCE).matches || !("IntersectionO
  * It only plays while on screen. With reduced motion it shows the whole conversation at once.
  * The animated mock is aria-hidden; screen readers get the same messages as a plain list.
  */
-export function ChatDemo({ chat, logo, className = "" }: { chat: Chat; logo: string; className?: string }) {
+export function ChatDemo({
+  chat,
+  logo,
+  labels,
+  listSeparator,
+  className = "",
+}: {
+  chat: Chat;
+  logo: string;
+  /** UI strings (dictionary bot.chat) and the list separator ("، " / ", "). */
+  labels: ChatLabels;
+  listSeparator: string;
+  className?: string;
+}) {
   const total = chat.messages.length;
   // Start with the greeting already on screen, so the phone is never empty (also without JS).
   const [shown, setShown] = useState(Math.min(2, total));
@@ -95,7 +111,7 @@ export function ChatDemo({ chat, logo, className = "" }: { chat: Chat; logo: str
             <Image src={logo} alt="" width={256} height={256} sizes="40px" className="size-10 rounded-xl" />
             <div className="min-w-0 leading-tight">
               <p className="text-sm font-black text-ink">{chat.title}</p>
-              <p className="text-xs text-brand-strong">{typing ? "در حال نوشتن…" : chat.subtitle}</p>
+              <p className="text-xs text-brand-strong">{typing ? labels.typing : chat.subtitle}</p>
             </div>
           </div>
 
@@ -114,8 +130,8 @@ export function ChatDemo({ chat, logo, className = "" }: { chat: Chat; logo: str
               ))}
               {typing && (
                 <li className={`${styles.msgRow} ${styles.msgNew}`}>
-                  <div className="flex justify-end">
-                    <div className="flex items-center gap-1 rounded-2xl rounded-es-md bg-white px-3.5 py-3 shadow-sm">
+                  <div className="flex justify-end ltr:justify-start">
+                    <div className="flex items-center gap-1 rounded-2xl rounded-bl-md bg-white px-3.5 py-3 shadow-sm">
                       {[0, 1, 2].map((d) => (
                         <span key={d} className={`${styles.typingDot} size-1.5 rounded-full bg-brand-strong`} />
                       ))}
@@ -128,9 +144,10 @@ export function ChatDemo({ chat, logo, className = "" }: { chat: Chat; logo: str
 
           {/* composer */}
           <div className="flex items-center gap-2 border-t border-black/5 bg-white px-3 py-2.5">
-            <div className="h-9 flex-1 rounded-full bg-[#f1f4ec] px-4 text-xs leading-9 text-ink-3">پیام…</div>
+            <div className="h-9 flex-1 rounded-full bg-[#f1f4ec] px-4 text-xs leading-9 text-ink-3">{labels.composer}</div>
             <div className="flex size-9 items-center justify-center rounded-full bg-brand text-brand-ink">
-              <svg viewBox="0 0 24 24" className="size-4 -scale-x-100" fill="currentColor">
+              {/* send arrow points toward the inline end (left in RTL, right in LTR) */}
+              <svg viewBox="0 0 24 24" className="size-4 rtl:-scale-x-100" fill="currentColor">
                 <path d="M3.4 20.4l17.5-7.5a1 1 0 000-1.8L3.4 3.6a1 1 0 00-1.4 1.2L4 11l9 1-9 1-2 6.2a1 1 0 001.4 1.2z" />
               </svg>
             </div>
@@ -144,10 +161,10 @@ export function ChatDemo({ chat, logo, className = "" }: { chat: Chat; logo: str
       <ol className="sr-only">
         {chat.messages.map((m, i) => (
           <li key={i}>
-            {m.from === "bot" ? "ربات: " : "شما: "}
+            {m.from === "bot" ? labels.botSays : labels.youSay}
             {m.text}
-            {m.file ? ` (فایل: ${m.file})` : ""}
-            {m.buttons?.length ? ` — دکمه‌ها: ${m.buttons.join("، ")}` : ""}
+            {m.file ? fill(labels.file, { file: m.file }) : ""}
+            {m.buttons?.length ? fill(labels.buttons, { buttons: m.buttons.join(listSeparator) }) : ""}
           </li>
         ))}
       </ol>
@@ -158,12 +175,13 @@ export function ChatDemo({ chat, logo, className = "" }: { chat: Chat; logo: str
 function Bubble({ m }: { m: Message }) {
   const mine = m.from === "user";
   return (
-    // RTL: the user's own messages sit on the right (start), the bot's on the left (end).
-    <div className={`flex ${mine ? "justify-start" : "justify-end"}`}>
+    // As in a real chat app, the user's own messages sit on the right and the bot's on the left, in
+    // both directions (RTL: start/end, LTR: end/start). Bubble tails use physical corners for the same reason.
+    <div className={`flex ${mine ? "justify-start ltr:justify-end" : "justify-end ltr:justify-start"}`}>
       <div className="max-w-[85%]">
         <div
           className={`rounded-2xl px-3.5 py-2.5 text-[0.8rem] leading-6 shadow-sm ${
-            mine ? "rounded-ss-md bg-[#d9f2c4] text-[#183307]" : "rounded-es-md bg-white text-ink"
+            mine ? "rounded-tr-md bg-[#d9f2c4] text-[#183307]" : "rounded-bl-md bg-white text-ink"
           }`}
         >
           {m.file && (

@@ -1,0 +1,12 @@
+{
+  "salutations": {
+    "سرکار خانم": "Ms."
+  },
+  "courses": {
+    "aitoolbox": {
+      "title": "Learnamuse AI Toolbox Workshop",
+      "partner": "Homa Boys' Primary School",
+      "partnerLabel": "In partnership with Homa Boys' Primary School"
+    }
+  }
+}

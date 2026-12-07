@@ -4,60 +4,69 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
-import { getCertificates, getCertificate, courseRoute, site } from "@/lib/content";
-import { ogBase } from "@/lib/seo";
+import { brandName, certificateRoute, getCertificates, getCertificateView, getSite, type CertificateView } from "@/lib/content";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { localizedRoute, type Locale } from "@/lib/i18n/config";
+import { ogBase, pageAlternates } from "@/lib/seo";
 import { absoluteUrl, asset } from "@/lib/url";
 import { container } from "@/components/ui/styles";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
-import { faDigits } from "@/components/ui/format";
+import { fill } from "@/components/ui/format";
 import { ShieldCheck, ArrowBack, External } from "@/components/ui/icons";
 import { CertificateDocument } from "@/components/certificates/CertificateDocument";
 import { CertificateActions } from "@/components/certificates/CertificateActions";
 import { Stagger } from "@/components/motion/Reveal";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
+export function certificateStaticParams() {
   return getCertificates().map((c) => ({ course: c.course, slug: c.slug }));
 }
 
-type Props = PageProps<"/certificates/[course]/[slug]">;
+const who = (c: CertificateView) => [c.salutation, c.name].filter(Boolean).join(" ");
 
-function describe(c: NonNullable<ReturnType<typeof getCertificate>>) {
-  const who = [c.salutation, c.nameFa].filter(Boolean).join(" ");
-  return `${who} «${c.courseData.titleFa}» را ${c.courseData.partnerLabel} در ${faDigits(c.issuedOnFa)} با موفقیت گذرانده‌اند. گواهی صادرشده توسط ${site.name}.`;
+function describe(c: CertificateView, locale: Locale) {
+  return fill(getDictionary(locale).certificate.description, {
+    who: who(c),
+    course: c.courseData.title,
+    partnerLabel: c.courseData.partnerLabel,
+    partner: c.courseData.partner,
+    date: c.issuedOn,
+    brand: getSite(locale).name,
+  });
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { course, slug } = await params;
-  const cert = getCertificate(course, slug);
+export function certificateMetadata(locale: Locale, course: string, slug: string): Metadata {
+  const cert = getCertificateView(locale, course, slug);
   if (!cert) return {};
+  const t = getDictionary(locale).certificate;
+  const site = getSite(locale);
   const url = absoluteUrl(cert.route);
-  const title = `گواهی ${cert.nameFa} | ${cert.courseData.titleEn}`;
-  const description = describe(cert);
+  const title = fill(t.title, { name: cert.name, course: cert.courseData.titleEn });
+  const description = describe(cert, locale);
   return {
     title,
     description,
-    alternates: { canonical: url },
+    alternates: pageAlternates(certificateRoute(cert.course, cert.slug), locale),
     openGraph: {
-      ...ogBase,
+      ...ogBase(locale),
       type: "article",
       url,
       title: `${title} – ${site.name}`,
       description,
       images: cert.photo
-        ? [{ url: absoluteUrl(cert.photo), width: 1920, height: 1357, alt: `گواهی ${cert.nameFa}` }]
+        ? [{ url: absoluteUrl(cert.photo), width: 1920, height: 1357, alt: fill(t.ogImageAlt, { name: cert.name }) }]
         : [{ url: absoluteUrl(cert.courseData.badge), width: 250, height: 250 }],
     },
     twitter: { card: cert.photo ? "summary_large_image" : "summary" },
   };
 }
 
-export default async function CertificatePage({ params }: Props) {
-  const { course, slug } = await params;
-  const cert = getCertificate(course, slug);
+export async function CertificatePage({ locale, course, slug }: { locale: Locale; course: string; slug: string }) {
+  const cert = getCertificateView(locale, course, slug);
   if (!cert) notFound();
 
+  const site = getSite(locale);
+  const t = getDictionary(locale);
+  const ct = t.certificate;
   const c = cert.courseData;
   const verifyUrl = absoluteUrl(cert.route);
   const qrSvg = await QRCode.toString(verifyUrl, {
@@ -70,21 +79,22 @@ export default async function CertificatePage({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "EducationalOccupationalCredential",
-    name: `${c.titleFa} — ${cert.nameFa}`,
+    name: `${c.title} — ${cert.name}`,
+    inLanguage: locale === "fa" ? "fa-IR" : "en",
     credentialCategory: "certificate",
     url: verifyUrl,
-    dateCreated: cert.issuedOn,
-    recognizedBy: { "@type": "EducationalOrganization", name: `${site.name} | ${site.nameEn}`, url: absoluteUrl("/") },
-    about: { "@type": "Course", name: c.titleFa, alternateName: c.titleEn },
+    dateCreated: cert.issuedOnIso,
+    recognizedBy: { "@type": "EducationalOrganization", name: brandName("fa"), url: absoluteUrl(localizedRoute("/", locale)) },
+    about: { "@type": "Course", name: c.title, alternateName: c.titleEn },
   };
 
   const details: { label: string; value: ReactNode }[] = [
-    { label: "دارندهٔ گواهی", value: [cert.salutation, cert.nameFa].filter(Boolean).join(" ") },
-    { label: "نام لاتین", value: <span lang="en" dir="ltr">{cert.nameEn}</span> },
-    { label: "دوره", value: <Link href={courseRoute(c.slug)} className="font-bold text-brand-strong hover:underline underline-offset-4">{c.titleFa}</Link> },
-    { label: "همکار آموزشی", value: c.partner },
-    { label: "تاریخ صدور", value: faDigits(cert.issuedOnFa) },
-    { label: "مدت آموزش", value: faDigits(c.durationFa) },
+    { label: ct.holder, value: who(cert) },
+    { label: ct.altName, value: <span lang={cert.altLang.lang} dir={cert.altLang.dir}>{cert.altName}</span> },
+    { label: ct.course, value: <Link href={c.route} className="font-bold text-brand-strong hover:underline underline-offset-4">{c.title}</Link> },
+    { label: ct.partner, value: c.partner },
+    { label: ct.issuedOn, value: cert.issuedOn },
+    { label: ct.duration, value: c.duration },
   ];
 
   return (
@@ -93,11 +103,12 @@ export default async function CertificatePage({ params }: Props) {
 
       <div className="motion-enter print:hidden">
         <Breadcrumbs
+          label={t.common.breadcrumbs}
           items={[
-            { label: "خانه", href: "/" },
-            { label: "گواهی‌ها", href: "/certificates/" },
-            { label: c.titleEn, href: courseRoute(c.slug) },
-            { label: cert.nameFa },
+            { label: t.common.home, href: localizedRoute("/", locale) },
+            { label: t.common.certificates, href: localizedRoute("/certificates/", locale) },
+            { label: c.titleEn, href: c.route },
+            { label: cert.name },
           ]}
         />
 
@@ -107,25 +118,24 @@ export default async function CertificatePage({ params }: Props) {
               <ShieldCheck className="size-6" />
             </span>
             <div>
-              <h1 className="text-2xl font-black text-ink sm:text-3xl">
-                گواهی {cert.nameFa}
-              </h1>
+              <h1 className="text-2xl font-black text-ink sm:text-3xl">{fill(ct.heading, { name: cert.name })}</h1>
               <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-brand-strong">
-                گواهی معتبر — صادرشده توسط {site.name}
+                {fill(ct.valid, { brand: site.name })}
               </p>
             </div>
           </div>
           <CertificateActions
             url={verifyUrl}
-            title={`گواهی ${cert.nameFa} – ${site.name}`}
-            text={`گواهی «${c.titleFa}» — ${cert.nameFa}`}
+            title={fill(ct.shareTitle, { name: cert.name, brand: site.name })}
+            text={fill(ct.shareText, { name: cert.name, course: c.title })}
+            labels={ct.actions}
           />
         </div>
       </div>
 
       {/* The sheet rises in gently; its badge and QR code pop a moment later (motion is off in print). */}
       <div className="motion-rise mt-8 [--enter-base:200ms] print:mt-0">
-        <CertificateDocument cert={cert} verifyUrl={verifyUrl} qrSvg={qrSvg} />
+        <CertificateDocument cert={cert} locale={locale} verifyUrl={verifyUrl} qrSvg={qrSvg} />
       </div>
 
       <Stagger step={120} className="mt-12 grid gap-8 lg:grid-cols-[1.25fr_0.75fr] print:hidden">
@@ -135,7 +145,7 @@ export default async function CertificatePage({ params }: Props) {
               <div className="relative overflow-hidden rounded-[1.25rem] bg-surface-2">
                 <Image
                   src={cert.photo}
-                  alt={`نسخهٔ تصویری گواهی ${cert.nameFa} (${cert.nameEn})`}
+                  alt={fill(ct.photoAlt, { name: cert.name, altName: cert.altName })}
                   width={1920}
                   height={1357}
                   sizes="(min-width: 1024px) 680px, 92vw"
@@ -144,16 +154,16 @@ export default async function CertificatePage({ params }: Props) {
               </div>
             </div>
             <figcaption className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-ink-3">
-              <span>نسخهٔ تصویری گواهی صادرشده</span>
+              <span>{ct.photoCaption}</span>
               <a
                 href={asset(cert.photo)}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 font-bold text-brand-strong hover:underline underline-offset-4"
               >
-                مشاهده در اندازهٔ کامل
+                {ct.viewFull}
                 <External className="size-4" />
-                <span className="sr-only">(در پنجرهٔ جدید باز می‌شود)</span>
+                <span className="sr-only">{t.common.newWindow}</span>
               </a>
             </figcaption>
           </figure>
@@ -161,7 +171,7 @@ export default async function CertificatePage({ params }: Props) {
 
         <aside aria-labelledby="details-title" className="self-start rounded-card border border-line bg-surface p-6 shadow-card">
           <h2 id="details-title" className="text-lg font-black text-ink">
-            مشخصات گواهی
+            {ct.detailsTitle}
           </h2>
           <dl className="mt-4 divide-y divide-line">
             {details.map((d) => (
@@ -171,18 +181,18 @@ export default async function CertificatePage({ params }: Props) {
               </div>
             ))}
             <div className="py-3">
-              <dt className="text-sm text-ink-3">نشانی اعتبارسنجی</dt>
-              <dd lang="en" dir="ltr" className="mt-1 break-all text-end font-mono text-sm text-ink-2">
+              <dt className="text-sm text-ink-3">{ct.verifyUrl}</dt>
+              <dd lang="en" dir="ltr" className="mt-1 break-all font-mono text-sm text-ink-2 rtl:text-end">
                 {verifyUrl}
               </dd>
             </div>
           </dl>
           <Link
-            href={courseRoute(c.slug)}
+            href={c.route}
             className="mt-4 inline-flex items-center gap-2 font-bold text-brand-strong hover:underline underline-offset-4"
           >
             <ArrowBack className="size-4" />
-            بازگشت به صفحهٔ دوره
+            {ct.backToCourse}
           </Link>
         </aside>
       </Stagger>

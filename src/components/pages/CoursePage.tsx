@@ -2,54 +2,59 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCourses, getCourse, getCertificates, courseRoute, site } from "@/lib/content";
-import { ogBase } from "@/lib/seo";
+import { courseRoute, getCertificateViews, getCourses, getCourseView, getSite } from "@/lib/content";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { localizedRoute, type Locale } from "@/lib/i18n/config";
+import { ogBase, pageAlternates } from "@/lib/seo";
 import { absoluteUrl } from "@/lib/url";
 import { container, cardLift } from "@/components/ui/styles";
 import { Reveal, Stagger } from "@/components/motion/Reveal";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Diamond, DiamondRule } from "@/components/ui/Diamond";
-import { faDigits, faNumber } from "@/components/ui/format";
+import { countLabel, fill } from "@/components/ui/format";
 import { Calendar, Clock, Users, Sparkles, School, ArrowForward } from "@/components/ui/icons";
 import { VerifyForm } from "@/components/certificates/VerifyForm";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
+export function courseStaticParams() {
   return getCourses().map((c) => ({ course: c.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/certificates/[course]">): Promise<Metadata> {
-  const { course: slug } = await params;
-  const course = getCourse(slug);
+export function courseMetadata(locale: Locale, slug: string): Metadata {
+  const course = getCourseView(slug, locale);
   if (!course) return {};
-  const route = courseRoute(course.slug);
-  const description = `${course.titleFa} ${course.partnerLabel}، ${faDigits(course.heldOnFa)} — فهرست دانش‌آموختگان و گواهی‌ها.`;
+  const site = getSite(locale);
+  const description = fill(getDictionary(locale).course.description, {
+    title: course.title,
+    partnerLabel: course.partnerLabel,
+    partner: course.partner,
+    date: course.heldOn,
+  });
   return {
-    title: course.titleFa,
+    title: course.title,
     description,
-    alternates: { canonical: absoluteUrl(route) },
+    alternates: pageAlternates(courseRoute(course.slug), locale),
     openGraph: {
-      ...ogBase,
-      url: absoluteUrl(route),
-      title: `${course.titleFa} – ${site.name}`,
+      ...ogBase(locale),
+      url: absoluteUrl(course.route),
+      title: `${course.title} – ${site.name}`,
       description,
       images: [{ url: absoluteUrl(course.badge), width: 250, height: 250 }],
     },
   };
 }
 
-export default async function CoursePage({ params }: PageProps<"/certificates/[course]">) {
-  const { course: slug } = await params;
-  const course = getCourse(slug);
+export function CoursePage({ locale, slug }: { locale: Locale; slug: string }) {
+  const course = getCourseView(slug, locale);
   if (!course) notFound();
-  const graduates = getCertificates(course.slug);
+  const t = getDictionary(locale);
+  const ct = t.course;
+  const graduates = getCertificateViews(locale, course.slug);
 
   const stats = [
-    { icon: Calendar, label: "تاریخ برگزاری", value: faDigits(course.heldOnFa) },
-    { icon: Clock, label: "مدت آموزش", value: faDigits(course.durationFa) },
-    { icon: Users, label: "دانش‌آموختگان", value: `${faNumber(graduates.length)} نفر` },
-    { icon: Sparkles, label: "ابزارها", value: `${faNumber(course.tools.length)} ابزار` },
+    { icon: Calendar, label: t.certificates.heldOn, value: course.heldOn },
+    { icon: Clock, label: ct.duration, value: course.duration },
+    { icon: Users, label: ct.graduates, value: countLabel(ct.graduateCount, graduates.length, locale) },
+    { icon: Sparkles, label: ct.tools, value: countLabel(ct.toolCount, course.tools.length, locale) },
   ];
 
   return (
@@ -58,18 +63,19 @@ export default async function CoursePage({ params }: PageProps<"/certificates/[c
         <div className="motif-lattice absolute inset-0 opacity-20" aria-hidden="true" />
         <div className={`${container} motion-enter relative py-10 sm:py-14`}>
           <Breadcrumbs
+            label={t.common.breadcrumbs}
             items={[
-              { label: "خانه", href: "/" },
-              { label: "گواهی‌ها", href: "/certificates/" },
+              { label: t.common.home, href: localizedRoute("/", locale) },
+              { label: t.common.certificates, href: localizedRoute("/certificates/", locale) },
               { label: course.titleEn },
             ]}
           />
           <div className="mt-8 flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
-              <p lang="en" dir="ltr" className="text-end text-sm font-bold uppercase tracking-[0.2em] text-brand-strong">
-                {course.titleEn} Workshop
+              <p lang="en" dir="ltr" className="text-sm font-bold uppercase tracking-[0.2em] text-brand-strong rtl:text-end">
+                {fill(ct.eyebrow, { course: course.titleEn })}
               </p>
-              <h1 className="mt-3 text-3xl font-black leading-tight text-ink sm:text-4xl lg:text-5xl">{course.titleFa}</h1>
+              <h1 className="mt-3 text-3xl font-black leading-tight text-ink sm:text-4xl lg:text-5xl">{course.title}</h1>
               <p className="mt-4 flex items-center gap-2 text-lg text-ink-2">
                 <School className="size-5 shrink-0 text-brand-strong" />
                 {course.partnerLabel}
@@ -79,7 +85,7 @@ export default async function CoursePage({ params }: PageProps<"/certificates/[c
               <Diamond className="absolute inset-0 size-full text-secondary opacity-20" />
               <Image
                 src={course.badge}
-                alt="نشان گواهی کارگاه"
+                alt={ct.badgeAlt}
                 width={250}
                 height={250}
                 sizes="176px"
@@ -108,18 +114,18 @@ export default async function CoursePage({ params }: PageProps<"/certificates/[c
         <div className={container}>
           <Reveal>
             <h2 id="tools-title" className="text-2xl font-black text-ink">
-              ابزارهایی که آموزش داده شد
+              {ct.toolsTitle}
             </h2>
-            <p className="mt-2 text-ink-2">کار عملی با {faNumber(course.tools.length)} ابزار هوش مصنوعی برای آموزش و تولید محتوا.</p>
+            <p className="mt-2 text-ink-2">{countLabel(ct.toolsLead, course.tools.length, locale)}</p>
           </Reveal>
           <Stagger as="ul" variant="pop" step={45} max={8} className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {course.tools.map((t) => (
-              <li key={t.name} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 sm:p-4">
+            {course.tools.map((tool) => (
+              <li key={tool.name} className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 sm:p-4">
                 <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-line">
-                  <Image src={t.logo} alt="" width={64} height={64} sizes="44px" className="size-full object-contain" />
+                  <Image src={tool.logo} alt="" width={64} height={64} sizes="44px" className="size-full object-contain" />
                 </span>
                 <span lang="en" dir="ltr" className="min-w-0 truncate font-bold text-ink">
-                  {t.name}
+                  {tool.name}
                 </span>
               </li>
             ))}
@@ -133,14 +139,12 @@ export default async function CoursePage({ params }: PageProps<"/certificates/[c
           <Reveal className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h2 id="grads-title" className="text-2xl font-black text-ink">
-                دانش‌آموختگان
+                {ct.graduates}
               </h2>
-              <p className="mt-2 text-ink-2">
-                {faNumber(graduates.length)} گواهی صادرشده. برای دیدن هر گواهی، روی نام دارندهٔ آن بزنید.
-              </p>
+              <p className="mt-2 text-ink-2">{countLabel(ct.graduatesLead, graduates.length, locale)}</p>
             </div>
             <div className="lg:w-96">
-              <VerifyForm id="course-verify" compact />
+              <VerifyForm id="course-verify" locale={locale} compact />
             </div>
           </Reveal>
 
@@ -156,7 +160,7 @@ export default async function CoursePage({ params }: PageProps<"/certificates/[c
                     {g.photo ? (
                       <Image
                         src={g.photo}
-                        alt={`تصویر گواهی ${g.nameFa}`}
+                        alt={fill(ct.photoAlt, { name: g.name })}
                         fill
                         sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 92vw"
                         className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
@@ -171,13 +175,13 @@ export default async function CoursePage({ params }: PageProps<"/certificates/[c
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-lg font-black text-ink">
                         {g.salutation && <span className="me-1 text-sm font-semibold text-ink-3">{g.salutation}</span>}
-                        {g.nameFa}
+                        {g.name}
                       </p>
-                      <p lang="en" dir="ltr" className="truncate text-end text-sm text-ink-3">
-                        {g.nameEn}
+                      <p lang={g.altLang.lang} dir={g.altLang.dir} className="truncate text-end text-sm text-ink-3">
+                        {g.altName}
                       </p>
                     </div>
-                    <ArrowForward className="size-5 shrink-0 text-ink-3 transition-transform group-hover:-translate-x-1 group-hover:text-brand-strong" />
+                    <ArrowForward className="size-5 shrink-0 text-ink-3 transition-transform group-hover:text-brand-strong rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
                   </div>
                 </Link>
               </li>

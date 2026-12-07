@@ -15,6 +15,8 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_DIST_DIR || undefined,
   trailingSlash: true, // keep the WordPress-era URLs: /about-us/, /certificates/aitoolbox/<slug>/
   basePath: basePath || undefined,
+  // Two root layouts (src/app/(fa), src/app/en) → the 404 page is src/app/global-not-found.tsx.
+  experimental: { globalNotFound: true },
   images: {
     loader: "custom",
     loaderFile: "./src/lib/image-loader.ts",

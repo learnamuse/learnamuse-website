@@ -4,18 +4,21 @@ import Link from "next/link";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Search, ArrowForward, ShieldCheck, Close } from "@/components/ui/icons";
 import { Diamond } from "@/components/ui/Diamond";
+import { countLabel } from "@/components/ui/format";
+import type { Locale } from "@/lib/i18n/config";
+import type { Dictionary } from "@/lib/i18n/dictionaries";
 
+/** One certificate, with display fields already in the page language (see getCertificateViews). */
 export type SearchEntry = {
   route: string;
-  nameFa: string;
-  nameEn: string;
+  /** Name in the page language, and in the other language (both are searchable). */
+  name: string;
+  altName: string;
+  altLang: { lang: string; dir: "rtl" | "ltr" };
   salutation: string | null;
   courseTitle: string;
-  issuedOnFa: string;
+  issuedOn: string;
 };
-
-const FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
-const faDigits = (s: string) => s.replace(/[0-9]/g, (d) => FA_DIGITS[Number(d)]);
 
 /**
  * Fold the many ways a Persian/English name can be typed into one comparable form:
@@ -37,7 +40,18 @@ export function normalizeName(s: string): string {
     .replace(/[\s\-_.'’"،,]+/g, "");
 }
 
-export function CertificateSearch({ entries }: { entries: SearchEntry[] }) {
+export function CertificateSearch({
+  entries,
+  locale,
+  contactRoute,
+  labels,
+}: {
+  entries: SearchEntry[];
+  locale: Locale;
+  contactRoute: string;
+  /** Dictionary search.* */
+  labels: Dictionary["search"];
+}) {
   const [query, setQuery] = useState("");
   const deferred = useDeferredValue(query);
 
@@ -57,7 +71,7 @@ export function CertificateSearch({ entries }: { entries: SearchEntry[] }) {
   }, [deferred]);
 
   const indexed = useMemo(
-    () => entries.map((e) => ({ e, keys: [normalizeName(e.nameFa), normalizeName(e.nameEn)] })),
+    () => entries.map((e) => ({ e, keys: [normalizeName(e.name), normalizeName(e.altName)] })),
     [entries],
   );
 
@@ -69,7 +83,7 @@ export function CertificateSearch({ entries }: { entries: SearchEntry[] }) {
     <div>
       <form role="search" onSubmit={(e) => e.preventDefault()} className="relative">
         <label htmlFor="cert-q" className="mb-3 block text-base font-bold text-ink">
-          نام دارندهٔ گواهی را بنویسید
+          {labels.label}
         </label>
         <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface p-2 shadow-card transition-[border-color,box-shadow] duration-200 ease-out focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/40 sm:rounded-full">
           <Search className="ms-3 size-6 shrink-0 text-ink-3" />
@@ -81,7 +95,7 @@ export function CertificateSearch({ entries }: { entries: SearchEntry[] }) {
             autoComplete="off"
             spellCheck={false}
             enterKeyHint="search"
-            placeholder="مثلاً «رحیمی» یا «Rahimi»"
+            placeholder={labels.placeholder}
             aria-describedby="cert-q-hint"
             aria-controls="cert-results"
             className="min-w-0 flex-1 bg-transparent py-3 text-lg text-ink outline-none placeholder:text-base placeholder:text-ink-3 focus-visible:outline-none [&::-webkit-search-cancel-button]:hidden"
@@ -93,12 +107,12 @@ export function CertificateSearch({ entries }: { entries: SearchEntry[] }) {
               className="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-ink-3 hover:bg-surface-2 hover:text-ink"
             >
               <Close className="size-5" />
-              <span className="sr-only">پاک کردن جست‌وجو</span>
+              <span className="sr-only">{labels.clear}</span>
             </button>
           )}
         </div>
         <p id="cert-q-hint" className="mt-3 text-sm text-ink-3">
-          جست‌وجو روی همین صفحه انجام می‌شود و به نوشتن «ي/ی»، «ك/ک» یا نیم‌فاصله حساس نیست.
+          {labels.hint}
         </p>
       </form>
 
@@ -106,18 +120,18 @@ export function CertificateSearch({ entries }: { entries: SearchEntry[] }) {
         <p aria-live="polite" className="text-sm font-semibold text-ink-2">
           {hasQuery
             ? results.length > 0
-              ? `${faDigits(String(results.length))} گواهی پیدا شد`
-              : "گواهی‌ای با این نام پیدا نشد."
+              ? countLabel(labels.results, results.length, locale)
+              : labels.noResults
             : ""}
         </p>
 
         {hasQuery && results.length === 0 && (
           <div className="mt-4 rounded-card border border-dashed border-line bg-surface-2/60 p-6 text-center leading-8 text-ink-2">
-            املای نام را بررسی کنید یا فقط نام خانوادگی را بنویسید. اگر مطمئنید گواهی‌تان باید اینجا باشد، از صفحهٔ{" "}
-            <Link href="/contact-us/" className="font-bold text-brand-strong underline underline-offset-4">
-              ارتباط با ما
-            </Link>{" "}
-            خبرمان کنید.
+            {labels.noResultsHelp.before}
+            <Link href={contactRoute} className="font-bold text-brand-strong underline underline-offset-4">
+              {labels.noResultsHelp.link}
+            </Link>
+            {labels.noResultsHelp.after}
           </div>
         )}
 
@@ -136,16 +150,16 @@ export function CertificateSearch({ entries }: { entries: SearchEntry[] }) {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-lg font-black text-ink">
                       {r.salutation && <span className="me-1 text-sm font-semibold text-ink-3">{r.salutation}</span>}
-                      {r.nameFa}
+                      {r.name}
                     </span>
-                    <span lang="en" dir="ltr" className="block truncate text-end text-sm text-ink-3">
-                      {r.nameEn}
+                    <span lang={r.altLang.lang} dir={r.altLang.dir} className="block truncate text-end text-sm text-ink-3">
+                      {r.altName}
                     </span>
                     <span className="mt-1 block truncate text-sm text-ink-2">
-                      {r.courseTitle} · {faDigits(r.issuedOnFa)}
+                      {r.courseTitle} · {r.issuedOn}
                     </span>
                   </span>
-                  <ArrowForward className="size-5 shrink-0 text-ink-3 transition-transform group-hover:-translate-x-1 group-hover:text-brand-strong" />
+                  <ArrowForward className="size-5 shrink-0 text-ink-3 transition-transform group-hover:text-brand-strong rtl:group-hover:-translate-x-1 ltr:group-hover:translate-x-1" />
                 </Link>
               </li>
             ))}

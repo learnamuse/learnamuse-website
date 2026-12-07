@@ -6,7 +6,9 @@ import fs from "node:fs";
 import path from "node:path";
 import type { z } from "zod";
 import {
+  BotPageSchema,
   CertificatesFileSchema,
+  CoursesEnSchema,
   PagesSchema,
   SiteSchema,
   certificateRoute,
@@ -131,12 +133,33 @@ export function checkContent(root: string): CheckResult {
   if (pages !== undefined) zodCheck(PagesSchema, pages, "content/pages.json", errors);
   const certsOk = certs !== undefined && zodCheck(CertificatesFileSchema, certs, "content/certificates.json", errors);
 
+  // English mirrors (content/en/*): same schemas as the Persian files, plus courses.json.
+  const siteEn = readJson(root, "content/en/site.json", errors);
+  const pagesEn = readJson(root, "content/en/pages.json", errors);
+  const botEn = readJson(root, "content/en/bot.json", errors);
+  const coursesEn = readJson(root, "content/en/courses.json", errors);
+  if (siteEn !== undefined) zodCheck(SiteSchema, siteEn, "content/en/site.json", errors);
+  if (pagesEn !== undefined) zodCheck(PagesSchema, pagesEn, "content/en/pages.json", errors);
+  if (botEn !== undefined) zodCheck(BotPageSchema, botEn, "content/en/bot.json", errors);
+  const coursesEnOk = coursesEn !== undefined && zodCheck(CoursesEnSchema, coursesEn, "content/en/courses.json", errors);
+  if (certsOk && coursesEnOk) {
+    const file = certs as CertificatesFile;
+    const en = coursesEn as z.infer<typeof CoursesEnSchema>;
+    for (const c of file.courses)
+      if (!en.courses[c.slug]) errors.push(`content/en/courses.json: no English entry for course "${c.slug}"`);
+    for (const s of new Set(file.certificates.map((c) => c.salutation).filter((x): x is string => !!x)))
+      if (!(s in en.salutations)) errors.push(`content/en/courses.json: no English salutation for "${s}"`);
+  }
+
   // Every referenced image must exist on disk with exact casing.
   const refs: Array<{ at: string; src: string; file: string }> = [];
   for (const [file, data] of [
     ["content/site.json", site],
     ["content/pages.json", pages],
     ["content/certificates.json", certs],
+    ["content/en/site.json", siteEn],
+    ["content/en/pages.json", pagesEn],
+    ["content/en/bot.json", botEn],
   ] as const) {
     const found: Array<{ at: string; src: string }> = [];
     collectImagePaths(data, "", found);
@@ -194,11 +217,12 @@ export function checkContent(root: string): CheckResult {
     }
   }
 
-  // Nav must point at real routes.
-  if (site && routes.length) {
+  // Nav must point at real routes (both locales use unprefixed routes; English is localized at render).
+  if (routes.length) {
     const have = new Set(routes);
-    for (const n of (site as { nav?: Array<{ route: string }> }).nav ?? [])
-      if (!have.has(n.route)) errors.push(`content/site.json: nav route "${n.route}" is not a known route`);
+    for (const [file, data] of [["content/site.json", site], ["content/en/site.json", siteEn]] as const)
+      for (const n of (data as { nav?: Array<{ route: string }> } | undefined)?.nav ?? [])
+        if (!have.has(n.route)) errors.push(`${file}: nav route "${n.route}" is not a known route`);
   }
 
   return { errors, warnings, routes };

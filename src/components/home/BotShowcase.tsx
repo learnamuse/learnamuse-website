@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { bot, site } from "@/lib/content";
+import { getBot, getSite } from "@/lib/content";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import { localizedRoute, type Locale } from "@/lib/i18n/config";
 import { container, btnPrimary, btnSecondary, eyebrow } from "@/components/ui/styles";
 import { Diamond } from "@/components/ui/Diamond";
 import { ArrowForward, Calendar, Check, External, ShieldCheck, Sparkles } from "@/components/ui/icons";
@@ -19,12 +21,15 @@ import styles from "./BotShowcase.module.css";
  * - a soft glow behind the phone breathes slowly; the copy reveals line by line.
  */
 const NOTES = [
-  { icon: Calendar, title: "یادآوری جلسه", body: "زمان جلسه‌ها به تقویم شمسی", pos: styles.noteA },
-  { icon: ShieldCheck, title: "پرداخت ساده", body: "فاکتور و پرداخت در همان گفتگو", pos: styles.noteB },
-  { icon: Sparkles, title: "گواهی پایان دوره", body: "مستقیم در بله برایتان می‌آید", pos: styles.noteC },
+  { icon: Calendar, key: "reminders", pos: styles.noteA },
+  { icon: ShieldCheck, key: "payment", pos: styles.noteB },
+  { icon: Sparkles, key: "certificate", pos: styles.noteC },
 ] as const;
 
-export function BotShowcase() {
+export function BotShowcase({ locale }: { locale: Locale }) {
+  const bot = getBot(locale);
+  const site = getSite(locale);
+  const t = getDictionary(locale);
   const { hero, chat } = bot;
   return (
     <section aria-labelledby="bot-showcase-title" className="relative isolate overflow-hidden py-16 sm:py-24">
@@ -60,7 +65,7 @@ export function BotShowcase() {
             </span>
           </h2>
           <p className="mx-auto mt-7 max-w-xl text-base leading-8 text-ink-2 sm:text-lg sm:leading-9 lg:mx-0">{hero.lead}</p>
-          <ul className="mt-7 flex flex-wrap justify-center gap-2 lg:justify-start" aria-label="ویژگی‌های کلیدی">
+          <ul className="mt-7 flex flex-wrap justify-center gap-2 lg:justify-start" aria-label={t.common.keyFeatures}>
             {hero.chips.map((c) => (
               <li
                 key={c}
@@ -75,10 +80,10 @@ export function BotShowcase() {
             <a href={bot.botUrl} target="_blank" rel="noopener" className={`${btnPrimary} px-6 py-3.5 shadow-card`}>
               {hero.primaryCta}
               <External className="size-4" />
-              <span className="sr-only">(در بله، در زبانهٔ تازه باز می‌شود)</span>
+              <span className="sr-only">{t.common.opensInBale}</span>
             </a>
-            <Link href="/bale-bot/" className={btnSecondary}>
-              بیشتر دربارهٔ ربات
+            <Link href={localizedRoute("/bale-bot/", locale)} className={btnSecondary}>
+              {t.bot.moreAboutBot}
               <ArrowForward className="size-4" />
             </Link>
           </div>
@@ -90,11 +95,18 @@ export function BotShowcase() {
 
           <div className={`${styles.stage} flex items-end justify-center`}>
             <Reveal variant="pop" className="flex-none">
-              <ChatDemo chat={chat} logo={site.logo.mark} className="w-[14.75rem] sm:w-[19rem] lg:w-[20rem]" />
+              <ChatDemo
+                chat={chat}
+                logo={site.logo.mark}
+                labels={t.bot.chat}
+                listSeparator={t.common.listSeparator}
+                className="w-[14.75rem] sm:w-[19rem] lg:w-[20rem]"
+              />
             </Reveal>
-            {/* RTL: the phone is first (right); the bear stands at its left, overlapping the frame */}
+            {/* The phone comes first (right in RTL, left in LTR); the bear stands after it, overlapping the frame */}
             <Bear
               pose="wave"
+              locale={locale}
               sizes="(min-width: 1024px) 200px, (min-width: 640px) 168px, 104px"
               className="relative z-10 -ms-4 mb-10 w-[6.5rem] flex-none sm:-ms-6 sm:w-[10.5rem] lg:-ms-8 lg:w-[12.5rem]"
               decorative
@@ -104,15 +116,15 @@ export function BotShowcase() {
           {/* floating notification cards (decorative: the chips and copy say the same) */}
           <Stagger variant="pop" step={160} aria-hidden="true" className="pointer-events-none absolute inset-0 hidden sm:block">
             {NOTES.map((n, i) => (
-              <div key={n.title} className={`${styles.note} ${n.pos} absolute`}>
+              <div key={n.key} className={`${styles.note} ${n.pos} absolute`}>
                 <div className={styles.bob} style={{ animationDelay: `${i * -1.7}s` }}>
                   <div className="flex items-center gap-3 rounded-2xl bg-white/90 py-2.5 ps-2.5 pe-4 shadow-[0_18px_40px_-18px_rgb(31_61_10/0.35)] ring-1 ring-black/5 backdrop-blur-md">
                     <span className="grid size-9 place-items-center rounded-xl bg-brand-soft text-brand-strong">
                       <n.icon className="size-5" />
                     </span>
                     <span className="leading-tight">
-                      <span className="block text-sm font-black text-ink">{n.title}</span>
-                      <span className="mt-0.5 block text-xs text-ink-3">{n.body}</span>
+                      <span className="block text-sm font-black text-ink">{t.bot.notes[n.key].title}</span>
+                      <span className="mt-0.5 block text-xs text-ink-3">{t.bot.notes[n.key].body}</span>
                     </span>
                   </div>
                 </div>

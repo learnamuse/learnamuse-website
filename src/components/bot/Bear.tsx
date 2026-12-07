@@ -1,4 +1,6 @@
 import Image from "next/image";
+import { getDictionary } from "@/lib/i18n/dictionaries";
+import type { Locale } from "@/lib/i18n/config";
 import styles from "./bot.module.css";
 
 /**
@@ -7,30 +9,17 @@ import styles from "./bot.module.css";
  * exported as transparent PNGs in public/images/bot/ (WebP variants are built by optimize-images).
  */
 export const BEAR_POSES = {
-  wave: {
-    src: "/images/bot/bear-wave.png",
-    width: 851,
-    height: 1248,
-    alt: "خرس سبز لرناموز با هدست، دست تکان می‌دهد و سلام می‌کند",
-  },
-  idle: {
-    src: "/images/bot/bear-idle.png",
-    width: 820,
-    height: 1248,
-    alt: "خرس سبز لرناموز با هدست ایستاده و به شما لبخند می‌زند",
-  },
-  point: {
-    src: "/images/bot/bear-point.png",
-    width: 822,
-    height: 1248,
-    alt: "خرس سبز لرناموز با هدست، گوشی هوشمند لرناموز را نشان می‌دهد",
-  },
+  wave: { src: "/images/bot/bear-wave.png", width: 851, height: 1248 },
+  idle: { src: "/images/bot/bear-idle.png", width: 820, height: 1248 },
+  point: { src: "/images/bot/bear-point.png", width: 822, height: 1248 },
 } as const;
 
 export type BearPose = keyof typeof BEAR_POSES;
 
+/** Alt text comes from the dictionary (bot.bear.<pose>). */
 export function Bear({
   pose,
+  locale,
   sizes,
   className = "",
   preload = false,
@@ -38,6 +27,7 @@ export function Bear({
   decorative = false,
 }: {
   pose: BearPose;
+  locale: Locale;
   /** next/image sizes hint, e.g. "(min-width: 1024px) 280px, 180px". */
   sizes: string;
   className?: string;
@@ -55,7 +45,7 @@ export function Bear({
         <div className={`${styles.float} ${slow ? styles.floatSlow : ""}`}>
           <Image
             src={p.src}
-            alt={decorative ? "" : p.alt}
+            alt={decorative ? "" : getDictionary(locale).bot.bear[pose]}
             width={p.width}
             height={p.height}
             sizes={sizes}

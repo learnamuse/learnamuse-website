@@ -15,11 +15,14 @@ import { Pause, Play } from "@/components/ui/icons";
 export function FeatureVideo({
   src,
   poster,
+  labels,
   className = "",
   buttonClassName = "",
 }: {
   src: string;
   poster: string;
+  /** Accessible names for the pause/play button (dictionary home.play/pauseAnimation). */
+  labels: { play: string; pause: string };
   className?: string;
   /** Extra classes for the pause/play button (e.g. which side it sits on). */
   buttonClassName?: string;
@@ -82,7 +85,7 @@ export function FeatureVideo({
       <button
         type="button"
         onClick={toggle}
-        aria-label={playing ? "توقف انیمیشن" : "پخش انیمیشن"}
+        aria-label={playing ? labels.pause : labels.play}
         className={`absolute bottom-4 end-4 z-20 grid size-10 place-items-center rounded-full bg-white/75 text-ink shadow-card ring-1 ring-black/5 backdrop-blur-md transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand sm:bottom-6 sm:end-6 ${buttonClassName}`}
       >
         {playing ? <Pause className="size-4" /> : <Play className="size-4" />}

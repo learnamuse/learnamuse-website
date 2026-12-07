@@ -10,19 +10,20 @@
   filter: blur(10px);
 }
 
-/* ------------------------------------------------ card positions (physical, around the phone) */
-/* two cards in the free space beside the phone (above the bear), one over the empty composer */
+/* ------------------------------------------------ card positions (logical, around the phone) */
+/* two cards in the free space beside the phone on the bear's side (inline end: left in RTL, right
+   in LTR), one over the empty composer on the inline-start side */
 .noteA {
   top: 5%;
-  left: -7%;
+  inset-inline-end: -7%;
 }
 .noteB {
   top: 27%;
-  left: -10%;
+  inset-inline-end: -10%;
 }
 .noteC {
   bottom: 3%;
-  right: -5%;
+  inset-inline-start: -5%;
 }
 
 /* hand-drawn underline under "در بله" (drawn on scroll, see below; fully drawn elsewhere) */

@@ -1,0 +1,52 @@
+{
+  "name": "Learnamuse",
+  "nameEn": "Learnamuse",
+  "tagline": "Learning for a better tomorrow",
+  "url": "https://learnamuse.com",
+  "lang": "en",
+  "dir": "ltr",
+  "logo": {
+    "full": "/images/2026/07/learnamuse-with-logo.png",
+    "mark": "/images/2025/01/LOGO-LearnAmuse-Green-256.png",
+    "markWhite": "/images/2025/01/LOGO-LearnAmuse-Green-256-white-Custom-Custom.png"
+  },
+  "nav": [
+    {
+      "label": "Home",
+      "route": "/"
+    },
+    {
+      "label": "Bale Bot",
+      "route": "/bale-bot/"
+    },
+    {
+      "label": "Contact",
+      "route": "/contact-us/"
+    },
+    {
+      "label": "About",
+      "route": "/about-us/"
+    }
+  ],
+  "footer": {
+    "cta": "Interested in working with us? We'd love to hear from you.",
+    "copyright": "© Learnamuse | All rights reserved."
+  },
+  "contact": {
+    "bale": "https://ble.ir/LearnamuseBot",
+    "baleHandle": "@LearnamuseBot",
+    "telegram": "https://t.me/LearnAmuseSupport",
+    "telegramHandle": "@LearnAmuseSupport",
+    "email": "no-reply@learnamuse.com"
+  },
+  "social": [
+    {
+      "label": "Telegram",
+      "href": "https://t.me/LearnAmuseSupport"
+    },
+    {
+      "label": "Bale",
+      "href": "https://ble.ir/LearnamuseBot"
+    }
+  ]
+}
