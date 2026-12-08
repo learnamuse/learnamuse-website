@@ -37,7 +37,7 @@ export function layoutMetadata(locale: Locale): Metadata {
     metadataBase: new URL(`${SITE_ORIGIN}${BASE_PATH}/`),
     title: { default: `${brand} – ${site.tagline}`, template: `%s – ${brand}` },
     description: site.tagline,
-    icons: { icon: asset(site.logo.mark), apple: asset(site.logo.mark) },
+    icons: { icon: asset("/images/brand/favicon-256.png"), apple: asset("/images/brand/apple-touch-icon.png") },
     openGraph: ogBase(locale),
   };
 }

@@ -18,7 +18,7 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#fbfcf8",
     theme_color: "#7FD141",
     icons: [
-      { src: asset("/images/2025/01/LOGO-LearnAmuse-Green-256.png"), sizes: "256x256", type: "image/png", purpose: "any" },
+      { src: asset("/images/brand/favicon-256.png"), sizes: "256x256", type: "image/png", purpose: "any" },
     ],
   };
 }
