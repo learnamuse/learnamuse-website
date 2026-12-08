@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
-import { courseRoute, getCertificates, getCourses, getTeachers, teacherRoute, teachersRoute } from "@/lib/content";
+import { courseRoute, getCertificates, getCourses, getTeachers, teacherHasEnglish, teacherRoute, teachersRoute } from "@/lib/content";
 import { LOCALE_META, LOCALES, localizedRoute } from "@/lib/i18n/config";
 import { absoluteUrl } from "@/lib/url";
 
 export const dynamic = "force-static";
 
-type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates"> & { route: string };
+/** `faOnly`: no English page worth indexing (a teacher without English text): Persian URL only, no en alternate. */
+type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates"> & { route: string; faOnly?: boolean };
 
 /**
  * /sitemap.xml — every exported route in both locales (Persian unprefixed, English under /en/),
@@ -41,31 +42,32 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "yearly" as const,
       priority: 0.4,
     })),
-    {
-      route: teachersRoute(),
-      lastModified: latest(teachers.map((t) => t.updatedOn)),
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    },
+    // The index is listed once it has a published teacher (it is noindex while empty).
+    ...(teachers.length
+      ? [{ route: teachersRoute(), lastModified: latest(teachers.map((t) => t.updatedOn)), changeFrequency: "weekly" as const, priority: 0.7 }]
+      : []),
     ...teachers.map((t) => ({
       route: teacherRoute(t.slug),
       lastModified: t.updatedOn,
       changeFrequency: "monthly" as const,
-      priority: 0.6,
+      priority: 0.7,
+      faOnly: !teacherHasEnglish(t),
     })),
   ];
 
   return LOCALES.flatMap((locale) =>
-    entries.map(({ route, ...rest }) => ({
-      ...rest,
-      url: absoluteUrl(localizedRoute(route, locale)),
-      alternates: {
-        languages: {
-          [LOCALE_META.fa.hreflang]: absoluteUrl(localizedRoute(route, "fa")),
-          [LOCALE_META.en.hreflang]: absoluteUrl(localizedRoute(route, "en")),
-          "x-default": absoluteUrl(localizedRoute(route, "fa")),
+    entries
+      .filter((e) => !(e.faOnly && locale === "en"))
+      .map(({ route, faOnly, ...rest }) => ({
+        ...rest,
+        url: absoluteUrl(localizedRoute(route, locale)),
+        alternates: {
+          languages: {
+            [LOCALE_META.fa.hreflang]: absoluteUrl(localizedRoute(route, "fa")),
+            ...(faOnly ? {} : { [LOCALE_META.en.hreflang]: absoluteUrl(localizedRoute(route, "en")) }),
+            "x-default": absoluteUrl(localizedRoute(route, "fa")),
+          },
         },
-      },
-    })),
+      })),
   );
 }

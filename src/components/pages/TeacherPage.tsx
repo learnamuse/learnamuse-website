@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { TEACHER_PLACEHOLDER_SLUG } from "@/lib/schemas";
 import {
   brandName,
+  getPages,
   getSite,
   getTeachers,
   getTeacherView,
@@ -15,7 +16,7 @@ import {
   type TeacherView,
 } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n/dictionaries";
-import { localizedRoute, type Locale } from "@/lib/i18n/config";
+import { LOCALE_META, localizedRoute, type Locale } from "@/lib/i18n/config";
 import { ogBase, pageAlternates } from "@/lib/seo";
 import { absoluteUrl, asset } from "@/lib/url";
 import { container, btnPrimary, btnSecondary, cardLift } from "@/components/ui/styles";
@@ -51,27 +52,67 @@ export function teacherStaticParams(): { slug: string }[] {
   return params.length ? params : [{ slug: TEACHER_PLACEHOLDER_SLUG }];
 }
 
+/** Plain text cut at a word boundary (meta descriptions, structured data). */
+function clip(text: string, max: number): string {
+  const s = text.replace(/\s+/g, " ").trim();
+  if (s.length <= max) return s;
+  const cut = s.slice(0, max - 1);
+  const space = cut.lastIndexOf(" ");
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).trim()}…`;
+}
+
+/**
+ * Search title and description. The title names the teacher with their first two subjects
+ * ("سارا رضایی، آموزگار سواد هوش مصنوعی و نوشتن پرامپت"), the shape people search for; too long → name only.
+ * The description is the tagline followed by the start of the bio (≤ 155 characters).
+ */
+function teacherSeo(teacher: TeacherView, locale: Locale) {
+  const t = getDictionary(locale).teachers;
+  const subjects = teacher.subjects.slice(0, 2).map((s) => s.text).join(t.subjectsJoin);
+  const full = fill(t.metaTitle, { name: teacher.name, subjects });
+  const title = full.length <= 60 ? full : fill(t.metaTitleShort, { name: teacher.name });
+  const description = clip(`${teacher.tagline.text} ${teacher.bio.paragraphs[0] ?? ""}`, 155);
+  return { title, description };
+}
+
+/** Without its own English text a teacher has no English alternate: only the Persian page is offered to search. */
+function teacherAlternates(teacher: TeacherView, locale: Locale): NonNullable<Metadata["alternates"]> {
+  const alternates = pageAlternates(teacherRoute(teacher.slug), locale);
+  if (teacher.hasEnglish) return alternates;
+  const languages = Object.fromEntries(
+    Object.entries(alternates.languages ?? {}).filter(([lang]) => lang !== LOCALE_META.en.hreflang),
+  );
+  return { ...alternates, languages };
+}
+
 export function teacherMetadata(locale: Locale, slug: string): Metadata {
   const teacher = getTeacherView(locale, slug);
   if (!teacher) return {};
   const t = getDictionary(locale).teachers;
   const site = getSite(locale);
-  const title = fill(t.metaTitle, { name: teacher.name });
-  const description = teacher.tagline.text;
+  const { title, description } = teacherSeo(teacher, locale);
+  // Drafts are never indexed; an English page that only repeats the Persian text is followed but not indexed.
+  const robots = teacher.isDraft
+    ? { index: false, follow: false }
+    : locale === "en" && !teacher.hasEnglish
+      ? { index: false, follow: true }
+      : undefined;
+  const hero = getPages(locale).home.hero.image;
   return {
     title,
     description,
-    alternates: pageAlternates(teacherRoute(teacher.slug), locale),
-    ...(teacher.isDraft ? { robots: { index: false, follow: false } } : {}),
+    alternates: teacherAlternates(teacher, locale),
+    ...(robots ? { robots } : {}),
     openGraph: {
       ...ogBase(locale),
       type: "profile",
       url: absoluteUrl(teacher.route),
       title: `${title} – ${site.name}`,
       description,
-      ...(teacher.photo
-        ? { images: [{ url: absoluteUrl(teacher.photo), alt: fill(t.ogImageAlt, { name: teacher.name }) }] }
-        : {}),
+      // No photo (or no consent for one): the site's hero image, so shared links still get a picture.
+      images: teacher.photo
+        ? [{ url: absoluteUrl(teacher.photo), alt: fill(t.ogImageAlt, { name: teacher.name }) }]
+        : [{ url: absoluteUrl(hero), width: 1920, height: 1282 }],
     },
   };
 }
@@ -120,18 +161,38 @@ export function TeacherPage({ locale, slug }: { locale: Locale; slug: string }) 
   };
   const quote = teacher.philosophy && (teacher.philosophy.lang === "fa" ? ["«", "»"] : ["“", "”"]);
 
+  // Google's profile-page markup: ProfilePage → Person, with a breadcrumb trail.
+  const pageUrl = absoluteUrl(teacher.route);
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "Person",
-    name,
-    alternateName: teacher.altName,
-    jobTitle: teacher.role.text,
-    description: teacher.tagline.text,
-    url: absoluteUrl(teacher.route),
-    knowsAbout: teacher.subjects.map((s) => s.text),
-    worksFor: { "@type": "EducationalOrganization", name: brandName(locale), url: absoluteUrl(localizedRoute("/", locale)) },
-    ...(teacher.photo ? { image: absoluteUrl(teacher.photo) } : {}),
-    ...(links.length ? { sameAs: links.map((l) => l.href) } : {}),
+    "@type": "ProfilePage",
+    url: pageUrl,
+    name: teacherSeo(teacher, locale).title,
+    inLanguage: LOCALE_META[locale].hreflang,
+    dateModified: teacher.updatedOn,
+    mainEntity: {
+      "@type": "Person",
+      "@id": `${pageUrl}#person`,
+      name,
+      alternateName: teacher.altName,
+      ...(teacher.salutation ? { honorificPrefix: teacher.salutation } : {}),
+      jobTitle: teacher.role.text,
+      description: clip(teacher.bio.paragraphs.join(" "), 300),
+      url: pageUrl,
+      knowsAbout: teacher.subjects.map((s) => s.text),
+      ...(teacher.languages.length ? { knowsLanguage: teacher.languages } : {}),
+      worksFor: { "@type": "EducationalOrganization", name: brandName(locale), url: absoluteUrl(localizedRoute("/", locale)) },
+      ...(teacher.photo ? { image: absoluteUrl(teacher.photo) } : {}),
+      ...(links.length ? { sameAs: links.map((l) => l.href) } : {}),
+    },
+    breadcrumb: {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: d.common.home, item: absoluteUrl(localizedRoute("/", locale)) },
+        { "@type": "ListItem", position: 2, name: d.common.teachers, item: absoluteUrl(localizedRoute(teachersRoute(), locale)) },
+        { "@type": "ListItem", position: 3, name, item: pageUrl },
+      ],
+    },
   };
 
   return (

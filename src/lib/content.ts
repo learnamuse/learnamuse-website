@@ -233,6 +233,8 @@ function pick(v: { fa: string; en?: string }, locale: Locale): LocalizedText {
 export type TeacherView = {
   slug: string;
   isDraft: boolean;
+  /** Has its own English tagline and bio; otherwise the /en/ page only repeats the Persian text (kept out of search). */
+  hasEnglish: boolean;
   featured: boolean;
   /** Name in the page language, and in the other script (with its lang/dir). */
   name: string;
@@ -268,12 +270,18 @@ export type TeacherView = {
   route: string;
 };
 
+/** A teacher's English page is indexed only when it has its own English tagline and bio. */
+export function teacherHasEnglish(t: Pick<Teacher, "bio" | "tagline">): boolean {
+  return Boolean(t.bio.en && t.tagline.en);
+}
+
 function toTeacherView(t: Teacher, locale: Locale): TeacherView {
   const fa = locale === "fa";
   const bio = pick(t.bio, locale);
   return {
     slug: t.slug,
     isDraft: !t.published,
+    hasEnglish: teacherHasEnglish(t),
     featured: t.featured,
     name: fa ? t.name.fa : t.name.en,
     altName: fa ? t.name.en : t.name.fa,

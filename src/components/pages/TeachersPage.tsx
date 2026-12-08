@@ -15,10 +15,13 @@ import { TeacherCard } from "@/components/teachers/TeacherCard";
 export function teachersMetadata(locale: Locale): Metadata {
   const t = getDictionary(locale).teachers;
   const site = getSite(locale);
+  // While no teacher is published the page is only an "on its way" note: keep it out of search until it has content.
+  const empty = getTeacherViews(locale).filter((x) => !x.isDraft).length === 0;
   return {
     title: t.title,
     description: t.description,
     alternates: pageAlternates(teachersRoute(), locale),
+    ...(empty ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       ...ogBase(locale),
       url: absoluteUrl(localizedRoute(teachersRoute(), locale)),
@@ -33,9 +36,29 @@ export function TeachersPage({ locale }: { locale: Locale }) {
   const t = d.teachers;
   const site = getSite(locale);
   const teachers = getTeacherViews(locale); // featured first (sorted by the loader)
+  const published = teachers.filter((x) => !x.isDraft);
+  // The list of teachers for search engines (each item is a teacher's profile page).
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: t.title,
+    url: absoluteUrl(localizedRoute(teachersRoute(), locale)),
+    mainEntity: {
+      "@type": "ItemList",
+      itemListElement: published.map((x, i) => ({
+        "@type": "ListItem",
+        position: i + 1,
+        url: absoluteUrl(x.route),
+        name: x.name,
+      })),
+    },
+  };
 
   return (
     <>
+      {published.length > 0 && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      )}
       <PageHeader eyebrow={t.eyebrow} title={t.title} lead={<p>{t.lead}</p>} />
 
       {teachers.length > 0 ? (
