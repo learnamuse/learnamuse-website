@@ -1,0 +1,49 @@
+{
+  "teachers": [
+    {
+      "slug": "example-teacher",
+      "published": false,
+      "featured": true,
+      "order": 1,
+      "updatedOn": "2026-12-08",
+      "name": { "fa": "سارا رضایی", "en": "Sara Rezaei" },
+      "salutation": "سرکار خانم",
+      "role": { "fa": "آموزگار لرناموز", "en": "Learnamuse teacher" },
+      "tagline": {
+        "fa": "هوش مصنوعی را ساده، عملی و شاد به کلاس می‌آورم.",
+        "en": "I bring AI into the classroom in a simple, hands-on and joyful way."
+      },
+      "bio": {
+        "fa": "نمونهٔ پیش‌نویس: این پروفایل فقط برای پیش‌نمایش طراحی است و منتشر نمی‌شود.\n\nبیش از ده سال است که با کودکان و نوجوانان کار می‌کنم و در سال‌های اخیر روی آموزش ابزارهای هوش مصنوعی به معلم‌ها و دانش‌آموزان تمرکز کرده‌ام. کلاس‌هایم پروژه‌محور است: هر جلسه با یک چالش واقعی شروع می‌شود و با چیزی که خود بچه‌ها ساخته‌اند تمام می‌شود.",
+        "en": "Draft sample: this profile exists only to preview the design and is never published.\n\nI have worked with children and teenagers for more than ten years, and recently I have focused on teaching AI tools to teachers and students. My classes are project-based: every session starts with a real challenge and ends with something the learners made themselves."
+      },
+      "philosophy": {
+        "fa": "بچه‌ها وقتی بهتر یاد می‌گیرند که خودشان بسازند، بپرسند و اشتباه کنند.",
+        "en": "Children learn best when they build, ask and are free to make mistakes."
+      },
+      "photo": null,
+      "subjects": [
+        { "fa": "سواد هوش مصنوعی", "en": "AI literacy" },
+        { "fa": "نوشتن پرامپت", "en": "Prompt writing" },
+        { "fa": "زبان انگلیسی", "en": "English" },
+        { "fa": "تولید محتوای آموزشی", "en": "Educational content" }
+      ],
+      "audiences": ["kids", "teens", "teachers"],
+      "formats": ["online", "in-person", "group"],
+      "languages": ["fa", "en"],
+      "teachingSince": 2014,
+      "timeline": [
+        { "kind": "education", "title": { "fa": "کارشناسی ارشد آموزش زبان انگلیسی", "en": "MA in English Language Teaching" }, "org": { "fa": "دانشگاه نمونه", "en": "Sample University" }, "year": 2016 },
+        { "kind": "experience", "title": { "fa": "آموزگار لرناموز", "en": "Learnamuse teacher" }, "year": 2024, "until": "present" },
+        { "kind": "certificate", "title": { "fa": "دورهٔ تربیت مربی هوش مصنوعی", "en": "AI educator training" }, "year": 2025 }
+      ],
+      "courses": ["aitoolbox"],
+      "stats": [
+        { "key": "students", "value": 120 },
+        { "key": "workshops", "value": 8 },
+        { "key": "hours", "value": 64 }
+      ],
+      "links": {}
+    }
+  ]
+}

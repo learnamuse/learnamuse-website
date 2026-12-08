@@ -14,6 +14,7 @@ import { Diamond, DiamondRule } from "@/components/ui/Diamond";
 import { countLabel, fill } from "@/components/ui/format";
 import { Calendar, Clock, Users, Sparkles, School, ArrowForward } from "@/components/ui/icons";
 import { VerifyForm } from "@/components/certificates/VerifyForm";
+import { TaughtBy } from "@/components/teachers/TaughtBy";
 
 export function courseStaticParams() {
   return getCourses().map((c) => ({ course: c.slug }));
@@ -106,6 +107,7 @@ export function CoursePage({ locale, slug }: { locale: Locale; slug: string }) {
               </div>
             ))}
           </dl>
+          <TaughtBy course={course.slug} locale={locale} className="mt-6" />
         </div>
       </header>
 

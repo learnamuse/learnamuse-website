@@ -1,0 +1,207 @@
+/*
+ * Teacher profiles and the teachers index. Decorative motion only, compositor-friendly
+ * (transform family / opacity / clip-path). Everything is static under reduced motion and in print;
+ * scroll-linked parts live inside @supports so older browsers simply show the final state.
+ * Plain CSS (no Tailwind directives): CSS modules skip the Tailwind loader (see next.config.ts).
+ */
+
+/* ------------------------------------------------------------ hero: signature visual */
+.glow {
+  background: radial-gradient(closest-side, rgb(128 209 65 / 0.42), rgb(95 143 255 / 0.2) 62%, transparent);
+  filter: blur(14px);
+}
+
+/* orbit chips: positions around the portrait (logical, so they mirror with the page) */
+.orbitA {
+  top: 6%;
+  inset-inline-start: -14%;
+}
+.orbitB {
+  top: 44%;
+  inset-inline-end: -20%;
+}
+.orbitC {
+  bottom: 4%;
+  inset-inline-start: -6%;
+}
+
+/* pull-quote underline: fully drawn by default, drawn on scroll where view timelines exist */
+.underline path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+
+/* timeline rail: full by default */
+.rail {
+  transform-origin: 50% 0;
+}
+
+/* ------------------------------------------------------------ cards (index + "more teachers") */
+.cornerDiamond {
+  rotate: 0deg;
+}
+.cardDiamond {
+  scale: 1;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .glow {
+    animation: teacher-glow 7s ease-in-out infinite;
+  }
+
+  /* the big diamond turns in once on load */
+  .turnIn {
+    animation: teacher-turn-in 1.4s var(--ease-soft) 120ms both;
+  }
+
+  /* the small blue diamond drifts on its own slow loop */
+  .drift {
+    animation: teacher-drift 9s ease-in-out infinite;
+  }
+
+  /* orbit chips pop in one after another (delay inline), then bob gently on their own phase */
+  .orbitIn {
+    animation: teacher-pop 0.7s var(--ease-spring) both;
+    animation-delay: var(--orbit-delay, 500ms);
+  }
+  .bob {
+    animation: teacher-bob 6.5s ease-in-out infinite;
+    animation-delay: var(--bob-delay, 0s);
+  }
+
+  @media (hover: hover) {
+    .cornerDiamond {
+      transition: rotate 0.6s var(--ease-soft);
+    }
+    .cardDiamond {
+      transition: scale 0.55s var(--ease-spring);
+    }
+  }
+  .card:hover .cornerDiamond,
+  .card:focus-visible .cornerDiamond {
+    rotate: 45deg;
+  }
+  .card:hover .cardDiamond,
+  .card:focus-visible .cardDiamond {
+    scale: 1.12;
+  }
+}
+
+@keyframes teacher-glow {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+@keyframes teacher-turn-in {
+  from {
+    opacity: 0;
+    transform: rotate(-50deg) scale(0.8);
+  }
+}
+@keyframes teacher-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) rotate(14deg);
+  }
+}
+@keyframes teacher-pop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.7);
+  }
+}
+@keyframes teacher-bob {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+@keyframes teacher-spin {
+  to {
+    transform: rotate(40deg);
+  }
+}
+@keyframes teacher-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes teacher-rail {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* ------------------------------------------------------------ scroll-linked */
+@supports (animation-timeline: scroll()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    /* the big hero diamond keeps turning slowly as the page scrolls */
+    .scrollSpin {
+      animation: teacher-spin linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 120vh;
+    }
+  }
+}
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) {
+    .underline path {
+      animation: teacher-draw linear both;
+      animation-timeline: view();
+      animation-range: entry 70% cover 45%;
+    }
+    .rail {
+      animation: teacher-rail linear both;
+      animation-timeline: view();
+      animation-range: entry 30% cover 60%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow,
+  .turnIn,
+  .drift,
+  .orbitIn,
+  .bob,
+  .scrollSpin,
+  .underline path,
+  .rail {
+    animation: none;
+  }
+  .cornerDiamond,
+  .cardDiamond {
+    transition: none;
+  }
+}
+
+@media print {
+  .glow,
+  .turnIn,
+  .drift,
+  .orbitIn,
+  .bob,
+  .scrollSpin,
+  .underline path,
+  .rail {
+    animation: none !important;
+  }
+}

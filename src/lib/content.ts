@@ -20,6 +20,7 @@ import siteEnJson from "../../content/en/site.json";
 import pagesEnJson from "../../content/en/pages.json";
 import botEnJson from "../../content/en/bot.json";
 import coursesEnJson from "../../content/en/courses.json";
+import teachersJson from "../../content/teachers.json";
 import type { Locale } from "./i18n/config";
 import { localizedRoute } from "./i18n/config";
 import { faDigits } from "@/components/ui/format";
@@ -31,7 +32,11 @@ import {
   courseRoute,
   PagesSchema,
   SiteSchema,
+  TeachersFileSchema,
+  teacherRoute,
+  teachersRoute,
   type BotPage,
+  type Teacher,
   type Certificate,
   type Course,
   type Pages,
@@ -39,10 +44,10 @@ import {
 } from "./schemas";
 
 export { SiteSchema, PagesSchema, CourseSchema, CertificateSchema } from "./schemas";
-export type { Site, Pages, Course, Certificate, BotPage } from "./schemas";
+export type { Site, Pages, Course, Certificate, BotPage, Teacher } from "./schemas";
 export type CertificateWithCourse = Certificate & { courseData: Course; route: string };
 
-function parse<T>(schema: z.ZodType<T>, data: unknown, file: string): T {
+function parse<T>(schema: z.ZodType<T, z.ZodTypeDef, unknown>, data: unknown, file: string): T {
   const r = schema.safeParse(data);
   if (!r.success) {
     throw new Error(`Invalid content in ${file}:\n${r.error.issues.map((i) => `  - ${i.path.join(".")}: ${i.message}`).join("\n")}`);
@@ -196,4 +201,122 @@ export function getCertificateViews(locale: Locale, course?: string): Certificat
 export function getCertificateView(locale: Locale, course: string, slug: string): CertificateView | undefined {
   const c = getCertificate(course, slug);
   return c && toView(c, locale);
+}
+
+/* ------------------------------------------------------------------ teachers */
+
+const teachersFile = parse(TeachersFileSchema, teachersJson, "content/teachers.json");
+
+export { teacherRoute, teachersRoute };
+
+/**
+ * Drafts (published: false) are shown in `next dev` and when TEACHERS_DRAFTS=1, never in a normal
+ * production build. Draft pages carry `isDraft` so the page can show a banner and set noindex.
+ */
+export const SHOW_TEACHER_DRAFTS = process.env.NODE_ENV === "development" || process.env.TEACHERS_DRAFTS === "1";
+
+/** Raw teachers that get pages in this build, sorted featured first, then `order`, then English name. */
+export function getTeachers(): Teacher[] {
+  return teachersFile.teachers
+    .filter((t) => t.published || SHOW_TEACHER_DRAFTS)
+    .sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order || a.name.en.localeCompare(b.name.en));
+}
+
+/** A display string with the language it is actually in (English falls back to Persian). */
+export type LocalizedText = { text: string; lang: "fa" | "en"; dir: "rtl" | "ltr" };
+
+function pick(v: { fa: string; en?: string }, locale: Locale): LocalizedText {
+  if (locale === "en" && v.en) return { text: v.en, lang: "en", dir: "ltr" };
+  return { text: v.fa, lang: "fa", dir: "rtl" };
+}
+
+export type TeacherView = {
+  slug: string;
+  isDraft: boolean;
+  featured: boolean;
+  /** Name in the page language, and in the other script (with its lang/dir). */
+  name: string;
+  altName: string;
+  altLang: { lang: string; dir: "rtl" | "ltr" };
+  salutation: string | null;
+  role: LocalizedText;
+  tagline: LocalizedText;
+  /** Bio split into paragraphs. */
+  bio: { paragraphs: string[]; lang: "fa" | "en"; dir: "rtl" | "ltr" };
+  philosophy: LocalizedText | null;
+  photo: string | null;
+  subjects: LocalizedText[];
+  audiences: Teacher["audiences"];
+  formats: Teacher["formats"];
+  languages: Teacher["languages"];
+  /** Whole years since teachingSince (build year), or null. */
+  yearsExperience: number | null;
+  timeline: {
+    kind: Teacher["timeline"][number]["kind"];
+    title: LocalizedText;
+    org: LocalizedText | null;
+    year: number | null;
+    until: number | "present" | null;
+  }[];
+  /** Courses taught, as course views (unknown slugs are rejected by validation). */
+  courses: CourseView[];
+  stats: Teacher["stats"];
+  video: Teacher["video"] | null;
+  links: Teacher["links"];
+  updatedOn: string;
+  /** Localized route of this profile. */
+  route: string;
+};
+
+function toTeacherView(t: Teacher, locale: Locale): TeacherView {
+  const fa = locale === "fa";
+  const bio = pick(t.bio, locale);
+  return {
+    slug: t.slug,
+    isDraft: !t.published,
+    featured: t.featured,
+    name: fa ? t.name.fa : t.name.en,
+    altName: fa ? t.name.en : t.name.fa,
+    altLang: fa ? { lang: "en", dir: "ltr" } : { lang: "fa", dir: "rtl" },
+    salutation: fa ? t.salutation : t.salutation ? (coursesEn.salutations[t.salutation] ?? null) : null,
+    role: pick(t.role, locale),
+    tagline: pick(t.tagline, locale),
+    bio: { paragraphs: bio.text.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean), lang: bio.lang, dir: bio.dir },
+    philosophy: t.philosophy ? pick(t.philosophy, locale) : null,
+    photo: t.photo,
+    subjects: t.subjects.map((s) => pick(s, locale)),
+    audiences: t.audiences,
+    formats: t.formats,
+    languages: t.languages,
+    yearsExperience: t.teachingSince ? Math.max(0, new Date().getUTCFullYear() - t.teachingSince) : null,
+    timeline: t.timeline.map((e) => ({
+      kind: e.kind,
+      title: pick(e.title, locale),
+      org: e.org ? pick(e.org, locale) : null,
+      year: e.year ?? null,
+      until: e.until ?? null,
+    })),
+    courses: t.courses.map((c) => getCourseView(c, locale)).filter((c): c is CourseView => !!c),
+    stats: t.stats,
+    video: t.video ?? null,
+    links: t.links,
+    updatedOn: t.updatedOn,
+    route: localizedRoute(teacherRoute(t.slug), locale),
+  };
+}
+
+export function getTeacherViews(locale: Locale): TeacherView[] {
+  return getTeachers().map((t) => toTeacherView(t, locale));
+}
+
+export function getTeacherView(locale: Locale, slug: string): TeacherView | undefined {
+  const t = getTeachers().find((x) => x.slug === slug);
+  return t && toTeacherView(t, locale);
+}
+
+/** Teachers who teach a course (for a "taught by" strip on course pages). */
+export function getTeacherViewsForCourse(locale: Locale, course: string): TeacherView[] {
+  return getTeachers()
+    .filter((t) => t.courses.includes(course))
+    .map((t) => toTeacherView(t, locale));
 }

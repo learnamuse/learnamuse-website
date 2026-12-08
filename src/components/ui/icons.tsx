@@ -174,3 +174,54 @@ export const Info = (p: IconProps) => (
     <path d="M12 11v5M12 8h.01" />
   </Svg>
 );
+
+/* Social networks (teacher profiles) */
+export const Instagram = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+    <circle cx="12" cy="12" r="3.8" />
+    <path d="M17.2 6.8h.01" strokeWidth={2.4} />
+  </Svg>
+);
+export const LinkedIn = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3.5" y="3.5" width="17" height="17" rx="3" />
+    <path d="M8 10.5V16M8 7.8h.01M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.4-2.6s2.1.9 2.1 2.6V16" />
+  </Svg>
+);
+/** Aparat (Iranian video platform): its four-dot reel, simplified. */
+export const Aparat = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="9" cy="8.6" r="1.7" />
+    <circle cx="15.4" cy="9" r="1.7" />
+    <circle cx="8.6" cy="15" r="1.7" />
+    <circle cx="15" cy="15.4" r="1.7" />
+  </Svg>
+);
+export const Globe = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17M12 3.5c2.3 2.4 3.5 5.2 3.5 8.5s-1.2 6.1-3.5 8.5c-2.3-2.4-3.5-5.2-3.5-8.5S9.7 5.9 12 3.5z" />
+  </Svg>
+);
+
+/* Timeline kinds (teacher profiles) */
+export const GraduationCap = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M2.5 9.5L12 5l9.5 4.5L12 14z" />
+    <path d="M6.5 11.5v4c1.5 1.5 3.4 2.2 5.5 2.2s4-.7 5.5-2.2v-4M21.5 9.5v5" />
+  </Svg>
+);
+export const Briefcase = (p: IconProps) => (
+  <Svg {...p}>
+    <rect x="3" y="7" width="18" height="13" rx="2.5" />
+    <path d="M9 7V5.5A1.5 1.5 0 0110.5 4h3A1.5 1.5 0 0115 5.5V7M3 12.5h18" />
+  </Svg>
+);
+export const Award = (p: IconProps) => (
+  <Svg {...p}>
+    <circle cx="12" cy="9" r="5.5" />
+    <path d="M8.5 13.3L7 21l5-2.6 5 2.6-1.5-7.7" />
+  </Svg>
+);

@@ -1,5 +1,5 @@
 {
-  "$comment": "Routes that have been published and must keep working (printed/shared certificate links). validate-content fails if any of these disappear. Updated by cert:add and `npm run validate -- --update-routes`.",
+  "$comment": "Routes that have been published and must keep working (printed/shared certificate links). validate-content fails if any of these disappear. Updated by cert:add and `npm run validate -- --update-routes`. Single teacher pages are not locked (the bot publishes and unpublishes them).",
   "routes": [
     "/",
     "/about-us/",
@@ -27,6 +27,7 @@
     "/certificates/aitoolbox/setareh-khodabakhsh/",
     "/certificates/aitoolbox/somayeh-saeedi/",
     "/certificates/aitoolbox/zohreh-behrang/",
-    "/contact-us/"
+    "/contact-us/",
+    "/teachers/"
   ]
 }

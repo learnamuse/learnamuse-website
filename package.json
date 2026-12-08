@@ -7,13 +7,15 @@
     "dev": "next dev",
     "prebuild": "node scripts/optimize-images.mjs --quiet",
     "build": "next build",
+    "postbuild": "tsx scripts/prune-placeholders.ts",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "images": "node scripts/optimize-images.mjs",
     "images:unused": "node scripts/find-unused-images.mjs",
     "validate": "tsx scripts/validate-content.ts",
-    "cert:add": "tsx scripts/add-certificate.ts"
+    "cert:add": "tsx scripts/add-certificate.ts",
+    "teacher": "tsx scripts/teacher.ts"
   },
   "dependencies": {
     "next": "16.4.6",

@@ -1,6 +1,7 @@
 {
   "salutations": {
-    "سرکار خانم": "Ms."
+    "سرکار خانم": "Ms.",
+    "جناب آقای": "Mr."
   },
   "courses": {
     "aitoolbox": {

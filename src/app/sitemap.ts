@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { courseRoute, getCertificates, getCourses } from "@/lib/content";
+import { courseRoute, getCertificates, getCourses, getTeachers, teacherRoute, teachersRoute } from "@/lib/content";
 import { LOCALE_META, LOCALES, localizedRoute } from "@/lib/i18n/config";
 import { absoluteUrl } from "@/lib/url";
 
@@ -14,6 +14,8 @@ type Entry = Omit<MetadataRoute.Sitemap[number], "url" | "alternates"> & { route
 export default function sitemap(): MetadataRoute.Sitemap {
   const certificates = getCertificates();
   const courses = getCourses();
+  // getTeachers() includes drafts in `next dev` / TEACHERS_DRAFTS=1: the sitemap never lists drafts.
+  const teachers = getTeachers().filter((t) => t.published);
   const latest = (dates: string[]) => dates.sort().at(-1);
 
   const entries: Entry[] = [
@@ -38,6 +40,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: c.issuedOn,
       changeFrequency: "yearly" as const,
       priority: 0.4,
+    })),
+    {
+      route: teachersRoute(),
+      lastModified: latest(teachers.map((t) => t.updatedOn)),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    },
+    ...teachers.map((t) => ({
+      route: teacherRoute(t.slug),
+      lastModified: t.updatedOn,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
     })),
   ];
 

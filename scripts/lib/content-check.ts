@@ -1,5 +1,5 @@
 /**
- * Content validation shared by scripts/validate-content.ts and scripts/add-certificate.ts.
+ * Content validation shared by scripts/validate-content.ts, scripts/add-certificate.ts and scripts/teacher.ts.
  * Pure Node (no Next.js, no "server-only"): uses the same zod schemas as src/lib/content.ts.
  */
 import fs from "node:fs";
@@ -11,11 +11,15 @@ import {
   CoursesEnSchema,
   PagesSchema,
   SiteSchema,
+  TeachersFileSchema,
   certificateRoute,
   courseRoute,
+  teachersRoute,
 } from "../../src/lib/schemas";
 
 export type CertificatesFile = z.infer<typeof CertificatesFileSchema>;
+export type TeachersFile = z.infer<typeof TeachersFileSchema>;
+export type TeacherData = TeachersFile["teachers"][number];
 
 export type CheckResult = {
   errors: string[];
@@ -92,11 +96,26 @@ export function certificateSortKey(file: CertificatesFile) {
     (order.get(a.course) ?? 1e9) - (order.get(b.course) ?? 1e9) || a.slug.localeCompare(b.slug);
 }
 
+/** Teachers are kept sorted by `order`, then slug (npm run teacher keeps them sorted). */
+export function teacherSortKey(a: { order: number; slug: string }, b: { order: number; slug: string }) {
+  return a.order - b.order || a.slug.localeCompare(b.slug);
+}
+
+/**
+ * Locked routes of the teachers section: the index only. Single teacher pages are NOT locked: the Bale bot
+ * (admin panel) publishes and unpublishes them by committing content/teachers.json, and a teacher who leaves
+ * must be removable without touching scripts/published-routes.json.
+ */
+export function teacherRoutesFor(): string[] {
+  return [teachersRoute()];
+}
+
 export function routesFor(file: CertificatesFile): string[] {
   return [
     ...STATIC_ROUTES,
     ...file.courses.map((c) => courseRoute(c.slug)),
     ...file.certificates.map((c) => certificateRoute(c.course, c.slug)),
+    ...teacherRoutesFor(),
   ].sort();
 }
 
@@ -108,16 +127,28 @@ export function readRoutesLock(root: string): string[] | null {
   }
 }
 
-export function writeRoutesLock(root: string, routes: string[]) {
-  const prev = readRoutesLock(root) ?? [];
-  const merged = [...new Set([...prev, ...routes])].sort();
+function saveRoutesLock(root: string, routes: string[]) {
   const body = {
     $comment:
       "Routes that have been published and must keep working (printed/shared certificate links). " +
-      "validate-content fails if any of these disappear. Updated by cert:add and `npm run validate -- --update-routes`.",
-    routes: merged,
+      "validate-content fails if any of these disappear. Updated by cert:add and `npm run validate -- --update-routes`. " +
+      "Single teacher pages are not locked (the bot publishes and unpublishes them).",
+    routes: [...new Set(routes)].filter((r) => !/^\/teachers\/[^/]+\/$/.test(r)).sort(),
   };
   fs.writeFileSync(path.join(root, ROUTES_LOCK), JSON.stringify(body, null, 2) + "\n");
+}
+
+/** Add routes to the lock (never removes any). */
+export function writeRoutesLock(root: string, routes: string[]) {
+  saveRoutesLock(root, [...(readRoutesLock(root) ?? []), ...routes]);
+}
+
+/** Remove routes from the lock: only for deliberate admin actions (unpublishing / removing a teacher). */
+export function unlockRoutes(root: string, routes: string[]) {
+  const prev = readRoutesLock(root);
+  if (!prev) return;
+  const drop = new Set(routes);
+  if (prev.some((r) => drop.has(r))) saveRoutesLock(root, prev.filter((r) => !drop.has(r)));
 }
 
 export function checkContent(root: string): CheckResult {
@@ -151,12 +182,58 @@ export function checkContent(root: string): CheckResult {
       if (!(s in en.salutations)) errors.push(`content/en/courses.json: no English salutation for "${s}"`);
   }
 
+  // Teachers (content/teachers.json): drafts are allowed and get no route.
+  const teachersRaw = readJson(root, "content/teachers.json", errors);
+  const teachersOk = teachersRaw !== undefined && zodCheck(TeachersFileSchema, teachersRaw, "content/teachers.json", errors);
+  const teachers: TeacherData[] = teachersOk ? TeachersFileSchema.parse(teachersRaw).teachers : [];
+  if (teachersOk) {
+    const T = "content/teachers.json";
+    const courseSlugs = certsOk ? new Set((certs as CertificatesFile).courses.map((c) => c.slug)) : null;
+    const salutationsEn = coursesEnOk ? (coursesEn as z.infer<typeof CoursesEnSchema>).salutations : null;
+    const botSlugs = new Map<string, string>();
+    const phoneLike = /[0-9۰-۹٠-٩][0-9۰-۹٠-٩\s-]{8,}[0-9۰-۹٠-٩]/;
+    for (const t of teachers) {
+      const at = `${T}: ${t.slug}`;
+      if (courseSlugs) for (const c of t.courses) if (!courseSlugs.has(c)) errors.push(`${at}: unknown course "${c}" (known: ${[...courseSlugs].join(", ")})`);
+      if (salutationsEn && t.salutation && !(t.salutation in salutationsEn))
+        errors.push(`content/en/courses.json: no English salutation for "${t.salutation}" (teacher ${t.slug})`);
+      // photo is checked with the other /images/ references below; the video lives under /media/.
+      if (t.video) {
+        for (const f of [t.video.src, t.video.poster])
+          if (!existsExact(publicDir, f)) errors.push(`${at}: video file not found (case-sensitive): public${f}`);
+      }
+      if (t.photo && !t.photo.startsWith(`/images/teachers/${t.slug}.`))
+        warnings.push(`${at}: photo should be /images/teachers/${t.slug}.<ext> (npm run teacher copies it there)`);
+      if (t.botSlug) {
+        if (botSlugs.has(t.botSlug)) errors.push(`${at}: botSlug "${t.botSlug}" is also used by ${botSlugs.get(t.botSlug)}`);
+        botSlugs.set(t.botSlug, t.slug);
+      }
+      const texts = [t.tagline.fa, t.tagline.en, t.bio.fa, t.bio.en, t.philosophy?.fa, t.philosophy?.en];
+      if (texts.some((x) => x && phoneLike.test(x)))
+        warnings.push(`${at}: text contains a long number — never publish phone numbers (privacy rule)`);
+      if (t.published) {
+        const missing = [
+          !t.tagline.en && "tagline",
+          !t.bio.en && "bio",
+          t.subjects.some((x) => !x.en) && "subjects",
+          !t.role.en && "role",
+          t.philosophy && !t.philosophy.en && "philosophy",
+        ].filter(Boolean);
+        if (missing.length) warnings.push(`${at}: published without English ${missing.join(", ")} (English pages fall back to Persian)`);
+        if (!t.photo) warnings.push(`${at}: published without a photo (a monogram is shown; add one only with the teacher's consent)`);
+      }
+    }
+    const sorted = [...teachers].sort(teacherSortKey);
+    if (sorted.some((t, i) => t !== teachers[i])) warnings.push(`${T}: teachers are not sorted by order, slug (npm run teacher keeps them sorted)`);
+  }
+
   // Every referenced image must exist on disk with exact casing.
   const refs: Array<{ at: string; src: string; file: string }> = [];
   for (const [file, data] of [
     ["content/site.json", site],
     ["content/pages.json", pages],
     ["content/certificates.json", certs],
+    ["content/teachers.json", teachersRaw],
     ["content/en/site.json", siteEn],
     ["content/en/pages.json", pagesEn],
     ["content/en/bot.json", botEn],
@@ -209,7 +286,12 @@ export function checkContent(root: string): CheckResult {
       warnings.push(`${ROUTES_LOCK} missing — run \`npm run validate -- --update-routes\` to record published routes`);
     } else {
       const have = new Set(routes);
-      for (const r of lock) if (!have.has(r)) errors.push(`published route disappeared: ${r} (listed in ${ROUTES_LOCK})`);
+      for (const r of lock) {
+        if (have.has(r)) continue;
+        // Older locks may list single teacher pages; those come and go with publish/unpublish.
+        if (/^\/teachers\/[^/]+\/$/.test(r)) continue;
+        errors.push(`published route disappeared: ${r} (listed in ${ROUTES_LOCK})`);
+      }
       const locked = new Set(lock);
       const fresh = routes.filter((r) => !locked.has(r));
       if (fresh.length)
