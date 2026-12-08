@@ -6,9 +6,15 @@
       "featured": true,
       "order": 1,
       "updatedOn": "2026-12-08",
-      "name": { "fa": "سارا رضایی", "en": "Sara Rezaei" },
+      "name": {
+        "fa": "سارا رضایی",
+        "en": "Sara Rezaei"
+      },
       "salutation": "سرکار خانم",
-      "role": { "fa": "آموزگار لرناموز", "en": "Learnamuse teacher" },
+      "role": {
+        "fa": "آموزگار لرناموز",
+        "en": "Learnamuse teacher"
+      },
       "tagline": {
         "fa": "هوش مصنوعی را ساده، عملی و شاد به کلاس می‌آورم.",
         "en": "I bring AI into the classroom in a simple, hands-on and joyful way."
@@ -23,27 +29,175 @@
       },
       "photo": null,
       "subjects": [
-        { "fa": "سواد هوش مصنوعی", "en": "AI literacy" },
-        { "fa": "نوشتن پرامپت", "en": "Prompt writing" },
-        { "fa": "زبان انگلیسی", "en": "English" },
-        { "fa": "تولید محتوای آموزشی", "en": "Educational content" }
+        {
+          "fa": "سواد هوش مصنوعی",
+          "en": "AI literacy"
+        },
+        {
+          "fa": "نوشتن پرامپت",
+          "en": "Prompt writing"
+        },
+        {
+          "fa": "زبان انگلیسی",
+          "en": "English"
+        },
+        {
+          "fa": "تولید محتوای آموزشی",
+          "en": "Educational content"
+        }
       ],
-      "audiences": ["kids", "teens", "teachers"],
-      "formats": ["online", "in-person", "group"],
-      "languages": ["fa", "en"],
+      "audiences": [
+        "kids",
+        "teens",
+        "teachers"
+      ],
+      "formats": [
+        "online",
+        "in-person",
+        "group"
+      ],
+      "languages": [
+        "fa",
+        "en"
+      ],
       "teachingSince": 2014,
       "timeline": [
-        { "kind": "education", "title": { "fa": "کارشناسی ارشد آموزش زبان انگلیسی", "en": "MA in English Language Teaching" }, "org": { "fa": "دانشگاه نمونه", "en": "Sample University" }, "year": 2016 },
-        { "kind": "experience", "title": { "fa": "آموزگار لرناموز", "en": "Learnamuse teacher" }, "year": 2024, "until": "present" },
-        { "kind": "certificate", "title": { "fa": "دورهٔ تربیت مربی هوش مصنوعی", "en": "AI educator training" }, "year": 2025 }
+        {
+          "kind": "education",
+          "title": {
+            "fa": "کارشناسی ارشد آموزش زبان انگلیسی",
+            "en": "MA in English Language Teaching"
+          },
+          "org": {
+            "fa": "دانشگاه نمونه",
+            "en": "Sample University"
+          },
+          "year": 2016
+        },
+        {
+          "kind": "experience",
+          "title": {
+            "fa": "آموزگار لرناموز",
+            "en": "Learnamuse teacher"
+          },
+          "year": 2024,
+          "until": "present"
+        },
+        {
+          "kind": "certificate",
+          "title": {
+            "fa": "دورهٔ تربیت مربی هوش مصنوعی",
+            "en": "AI educator training"
+          },
+          "year": 2025
+        }
       ],
-      "courses": ["aitoolbox"],
+      "courses": [
+        "aitoolbox"
+      ],
       "stats": [
-        { "key": "students", "value": 120 },
-        { "key": "workshops", "value": 8 },
-        { "key": "hours", "value": 64 }
+        {
+          "key": "students",
+          "value": 120
+        },
+        {
+          "key": "workshops",
+          "value": 8
+        },
+        {
+          "key": "hours",
+          "value": 64
+        }
       ],
       "links": {}
+    },
+    {
+      "slug": "habibzadeh",
+      "published": true,
+      "featured": true,
+      "order": 100,
+      "updatedOn": "2026-12-08",
+      "name": {
+        "fa": "علیرضا حبیب زاده",
+        "en": "Alireza Habibzadeh"
+      },
+      "salutation": "جناب آقای",
+      "role": {
+        "fa": "آموزگار لرناموز",
+        "en": "Learnamuse teacher"
+      },
+      "tagline": {
+        "fa": "جمله کوتاه جمله کوتاه جمله کوتاه جمله کوتاه جمله کوتاه",
+        "en": "short sentence short sentence short sentence"
+      },
+      "bio": {
+        "fa": "معرفی معرفی معرفی معرفی معرفی معرفی معرفی معرفی معرفی معرفی معرفی معرفی معرفی معرفی معرفی",
+        "en": "Introduction Introduction Introduction Introduction Introduction Introduction Introduction Introduction Introduction Introduction Introduction Introduction Introduction Introduction"
+      },
+      "philosophy": {
+        "fa": "شیوه تدریس شیوه تدریس شیوه تدریس شیوه تدریس شیوه تدریس شیوه تدریس شیوه تدریس شیوه تدریس",
+        "en": "Study Method Study Method Study Method Study Method Study Method Study Method Study Method Study Method Study Method"
+      },
+      "photo": null,
+      "subjects": [
+        {
+          "fa": "زبان انگلیسی",
+          "en": "English"
+        }
+      ],
+      "audiences": [
+        "teens",
+        "adults",
+        "teachers"
+      ],
+      "formats": [
+        "online",
+        "in-person",
+        "private",
+        "group"
+      ],
+      "languages": [
+        "fa",
+        "en",
+        "ar"
+      ],
+      "teachingSince": 2018,
+      "timeline": [
+        {
+          "kind": "education",
+          "title": {
+            "fa": "صنایع"
+          },
+          "org": {
+            "fa": "دانشگاه علم و صنعت"
+          },
+          "year": 2024,
+          "until": "present"
+        }
+      ],
+      "courses": [
+        "aitoolbox"
+      ],
+      "stats": [
+        {
+          "key": "students",
+          "value": 35
+        },
+        {
+          "key": "schools",
+          "value": 35
+        },
+        {
+          "key": "workshops",
+          "value": 1
+        },
+        {
+          "key": "hours",
+          "value": 3500
+        }
+      ],
+      "links": {},
+      "botSlug": "b6i5aco"
     }
   ]
 }
