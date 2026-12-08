@@ -215,8 +215,13 @@ export { teacherRoute, teachersRoute };
  */
 export const SHOW_TEACHER_DRAFTS = process.env.NODE_ENV === "development" || process.env.TEACHERS_DRAFTS === "1";
 
-/** Raw teachers that get pages in this build, sorted featured first, then `order`, then English name. */
+/** The admin's switch for the whole teachers section (content/teachers.json `visible`, set from the bot). */
+export const TEACHERS_VISIBLE = teachersFile.visible;
+
+/** Raw teachers that get pages in this build, sorted featured first, then `order`, then English name.
+ *  None while the section is hidden: no pages, cards or "taught by" blocks. */
 export function getTeachers(): Teacher[] {
+  if (!TEACHERS_VISIBLE) return [];
   return teachersFile.teachers
     .filter((t) => t.published || SHOW_TEACHER_DRAFTS)
     .sort((a, b) => Number(b.featured) - Number(a.featured) || a.order - b.order || a.name.en.localeCompare(b.name.en));

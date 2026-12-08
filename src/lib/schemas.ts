@@ -262,7 +262,12 @@ export const TeacherSchema = z.object({
 });
 
 export const TeachersFileSchema = z
-  .object({ teachers: z.array(TeacherSchema) })
+  .object({
+    /** false: the whole teachers section is off (no nav item, no teacher pages, /teachers/ is an empty noindex page).
+     *  Switched from the bot (website_teachers.py) by an admin. */
+    visible: z.boolean().default(true),
+    teachers: z.array(TeacherSchema),
+  })
   .superRefine((v, ctx) => {
     const seen = new Set<string>();
     v.teachers.forEach((t, i) => {

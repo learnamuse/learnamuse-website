@@ -114,6 +114,9 @@ const dryRun = values["dry-run"];
 
 /* ------------------------------------------------------------------ content I/O */
 
+/** The section switch (`visible`) is the bot's; the CLI keeps whatever the file says. */
+let sectionVisible = true;
+
 function loadTeachers(): Teacher[] {
   let raw: unknown;
   try {
@@ -124,6 +127,7 @@ function loadTeachers(): Teacher[] {
   const r = TeachersFileSchema.safeParse(raw);
   if (!r.success)
     fail(`content/teachers.json is invalid — fix it first (npm run validate):\n  ${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("\n  ")}`);
+  sectionVisible = r.data.visible;
   return r.data.teachers;
 }
 
@@ -189,7 +193,7 @@ function save(before: Teacher[], after: Teacher[], opts: SaveOptions) {
   const unlock = new Set(opts.unlock ?? []);
   for (const t of before) if (t.published && !nowPublished.has(t.slug)) unlock.add(teacherRoute(t.slug));
 
-  const body = JSON.stringify({ teachers: after }, null, 2) + "\n";
+  const body = JSON.stringify({ visible: sectionVisible, teachers: after }, null, 2) + "\n";
   if (dryRun) {
     console.log(`${TAG} dry run — nothing written. ${opts.summary}`);
     for (const p of opts.photos ?? []) console.log(`${TAG} would copy ${p.src} -> public${p.rel}`);

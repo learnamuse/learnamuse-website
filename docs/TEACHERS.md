@@ -67,3 +67,9 @@ A summary is shown; answer `y` to save. If validation fails, every change is rol
 3. `npm run teacher -- publish <slug>` — هشدارها را بخوانید (مثلاً متن انگلیسی یا عکس ندارد). / Read the warnings (missing English, no photo).
 4. فایل‌های `content/teachers.json` و `public/images/teachers/` را commit و به شاخهٔ `main` push کنید؛ حدود **۲ دقیقه** بعد سایت به‌روز می‌شود.
    Commit those files and push to `main`; the site deploys in about **2 minutes**.
+
+### نمایش یا پنهان کردن کل بخش / Showing or hiding the whole section
+
+`"visible"` در بالای `content/teachers.json` کل بخش آموزگاران را روشن یا خاموش می‌کند و از بات تنظیم می‌شود («🌐 آموزگاران در سایت»). `false`: «آموزگاران» از منو برداشته می‌شود، صفحهٔ هیچ آموزگاری و هیچ بلوک «آموزگاران این دوره» ساخته نمی‌شود، و `/teachers/` (که در route lock است) صفحهٔ خالی با noindex می‌ماند و از sitemap بیرون است. پرچم `published` آموزگاران دست نمی‌خورد.
+
+The top-level `"visible"` in `content/teachers.json` switches the whole section and is set from the bot. `false`: no nav item, no teacher pages or "taught by" blocks; `/teachers/` (locked) stays as the empty noindex page, out of the sitemap. Teachers' `published` flags are untouched. `npm run teacher` keeps the value as it is.
