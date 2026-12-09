@@ -11,15 +11,23 @@ import { Pause, Play } from "@/components/ui/icons";
  * - Reduced motion: never autoplays; the poster frame is shown and the button can start it.
  * - The visitor can pause/resume at any time (WCAG 2.2.2); that choice sticks while scrolling.
  * - preload="none": nothing but the small poster downloads until the video is about to play.
+ * - Phones (< 640 px) get `phoneSrc`, a 540p copy about half the size. Make one with:
+ *     ffmpeg -i x.mp4 -vf "scale=-2:540,format=yuv420p" -c:v libx264 -profile:v main \
+ *       -preset slow -crf 27 -g 48 -an -movflags +faststart x-540.mp4
+ * - Data Saver on, or a 2G/3G-class connection: no autoplay; the poster stays and the
+ *   button can still start it.
  */
 export function FeatureVideo({
   src,
+  phoneSrc,
   poster,
   labels,
   className = "",
   buttonClassName = "",
 }: {
   src: string;
+  /** Smaller copy for phones (phoneVariantFor(src)). */
+  phoneSrc?: string;
   poster: string;
   /** Accessible names for the pause/play button (dictionary home.play/pauseAnimation). */
   labels: { play: string; pause: string };
@@ -36,7 +44,11 @@ export function FeatureVideo({
     const video = ref.current;
     if (!video) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduce.matches) userPaused.current = true;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+      .connection;
+    const slow = !!conn && (conn.saveData === true || /(^|-)(2g|3g)$/.test(conn.effectiveType ?? ""));
+    if (reduce.matches || slow) userPaused.current = true;
+    if (phoneSrc && window.matchMedia("(max-width: 639px)").matches) video.src = asset(phoneSrc);
 
     const sync = () => {
       if (inView.current && !userPaused.current) video.play().catch(() => {});
@@ -51,7 +63,7 @@ export function FeatureVideo({
     );
     io.observe(video);
     return () => io.disconnect();
-  }, []);
+  }, [phoneSrc]);
 
   const toggle = () => {
     const video = ref.current;

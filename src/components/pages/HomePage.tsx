@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { brandAlt, brandName, getPages, getSite } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { localizedRoute, type Locale } from "@/lib/i18n/config";
@@ -13,6 +13,7 @@ import { ArrowForward, ShieldCheck } from "@/components/ui/icons";
 import { VerifyForm } from "@/components/certificates/VerifyForm";
 import { Reveal, Stagger } from "@/components/motion/Reveal";
 import { FeatureVideo } from "@/components/home/FeatureVideo";
+import { phoneVariantFor } from "@/lib/video";
 import { BotShowcase } from "@/components/home/BotShowcase";
 
 export function homeMetadata(locale: Locale): Metadata {
@@ -137,6 +138,7 @@ export function HomePage({ locale }: { locale: Locale }) {
                 {f.video ? (
                   <FeatureVideo
                     src={f.video.src}
+                    phoneSrc={phoneVariantFor(f.video.src)}
                     poster={f.video.poster}
                     labels={{ play: t.home.playAnimation, pause: t.home.pauseAnimation }}
                     buttonClassName={mediaRight ? "lg:end-auto lg:right-6" : "lg:end-auto lg:left-6"}

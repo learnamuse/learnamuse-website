@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { Search, ArrowForward, ShieldCheck, Close } from "@/components/ui/icons";
 import { Diamond } from "@/components/ui/Diamond";

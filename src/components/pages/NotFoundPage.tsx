@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { LOCALE_META, localizedRoute, otherLocale, type Locale } from "@/lib/i18n/config";
 import { container, btnPrimary, btnSecondary } from "@/components/ui/styles";

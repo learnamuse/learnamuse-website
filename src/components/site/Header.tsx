@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { brandName, getSite } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { localizedRoute, type Locale } from "@/lib/i18n/config";

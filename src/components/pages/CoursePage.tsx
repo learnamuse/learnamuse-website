@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { notFound } from "next/navigation";
 import { courseRoute, getCertificateViews, getCourses, getCourseView, getSite } from "@/lib/content";
 import { getDictionary } from "@/lib/i18n/dictionaries";

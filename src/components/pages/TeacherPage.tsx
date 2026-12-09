@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ComponentType } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { notFound } from "next/navigation";
 import { hlsFor } from "@/lib/video";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";

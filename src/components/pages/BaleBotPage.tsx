@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { getBot, getSite, type BotPage } from "@/lib/content";
 import { hlsFor } from "@/lib/video";
 import { VideoPlayer } from "@/components/ui/VideoPlayer";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/ui/AppLink";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { brandName, certificateRoute, getCertificates, getCertificateView, getSite, type CertificateView } from "@/lib/content";
