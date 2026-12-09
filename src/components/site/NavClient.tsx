@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Close, Menu, ArrowForward } from "@/components/ui/icons";
 import { Diamond } from "@/components/ui/Diamond";
 import { LanguageToggle } from "@/components/i18n";
@@ -52,46 +52,65 @@ export function MobileMenu({
   contactRoute: string;
   labels: MobileMenuLabels;
 }) {
-  const [open, setOpen] = useState(false);
   const pathname = usePathname() ?? "/";
   const panelId = useId();
-  const buttonRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+  const summaryRef = useRef<HTMLElement>(null);
 
-  // Escape closes; focus moves into the panel on open.
+  // A native <details> toggles without JavaScript, so the menu works the moment the page shows,
+  // even while the app's scripts are still downloading on a slow mobile connection. Once
+  // hydrated, this adds: Escape to close, tap outside to close, focus into the panel on open.
+  const close = (refocus = false) => {
+    const d = detailsRef.current;
+    if (!d?.open) return;
+    d.open = false;
+    if (refocus) summaryRef.current?.focus();
+  };
+
   useEffect(() => {
-    if (!open) return;
-    panelRef.current?.querySelector<HTMLElement>("a")?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setOpen(false);
-        buttonRef.current?.focus();
-      }
+    const d = detailsRef.current;
+    if (!d) return;
+    const onToggle = () => {
+      if (d.open) d.querySelector<HTMLElement>(".mobile-panel a")?.focus({ preventScroll: true });
     };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && d.open) close(true);
+    };
+    const onPointer = (e: PointerEvent) => {
+      if (d.open && !d.contains(e.target as Node)) close();
+    };
+    d.addEventListener("toggle", onToggle);
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+    document.addEventListener("pointerdown", onPointer);
+    return () => {
+      d.removeEventListener("toggle", onToggle);
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("pointerdown", onPointer);
+    };
+  }, []);
+
+  // Client-side navigation (and the language switch) closes the menu.
+  useEffect(() => close(), [pathname]);
 
   return (
-    <div className="md:hidden">
-      <button
-        ref={buttonRef}
-        type="button"
-        aria-expanded={open}
+    <details ref={detailsRef} className="mobile-menu group md:hidden">
+      <summary
+        ref={summaryRef}
         aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
-        className="inline-flex size-11 items-center justify-center rounded-full border border-line bg-surface text-ink transition-[background-color,scale] duration-200 hover:bg-surface-2 motion-safe:active:scale-95"
+        className="inline-flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-line bg-surface text-ink transition-[background-color,scale] duration-200 hover:bg-surface-2 motion-safe:active:scale-95 [&::-webkit-details-marker]:hidden"
       >
-        <span key={open ? "close" : "menu"} className={`inline-flex ${open ? "icon-swap" : ""}`}>
-          {open ? <Close className="size-5" /> : <Menu className="size-5" />}
+        <span className="inline-flex group-open:hidden">
+          <Menu className="size-5" />
         </span>
-        <span className="sr-only">{open ? labels.closeMenu : labels.openMenu}</span>
-      </button>
+        <span className="icon-swap hidden group-open:inline-flex">
+          <Close className="size-5" />
+        </span>
+        <span className="sr-only group-open:hidden">{labels.openMenu}</span>
+        <span className="sr-only hidden group-open:inline">{labels.closeMenu}</span>
+      </summary>
 
       <div
         id={panelId}
-        ref={panelRef}
-        data-open={open}
         className="mobile-panel absolute inset-x-0 top-full border-b border-line bg-bg shadow-card"
       >
         <nav aria-label={labels.mobileNav} className="mx-auto max-w-6xl px-4 pb-6 pt-3">
@@ -103,7 +122,7 @@ export function MobileMenu({
                   <Link
                     href={item.route}
                     aria-current={active ? "page" : undefined}
-                    onClick={() => setOpen(false)}
+                    onClick={() => close()}
                     className={`flex items-center justify-between py-4 text-lg font-bold ${
                       active ? "text-brand-strong" : "text-ink"
                     }`}
@@ -121,7 +140,7 @@ export function MobileMenu({
           <LanguageToggle locale={locale} variant="menu" className="mt-4" />
           <Link
             href={contactRoute}
-            onClick={() => setOpen(false)}
+            onClick={() => close()}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-brand px-5 py-3.5 font-bold text-brand-ink transition-[background-color,color,scale] duration-200 hover:bg-brand-strong hover:text-white motion-safe:active:scale-[0.98]"
           >
             {labels.cta}
@@ -129,6 +148,6 @@ export function MobileMenu({
           </Link>
         </nav>
       </div>
-    </div>
+    </details>
   );
 }

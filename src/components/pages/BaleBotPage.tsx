@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getBot, getSite, type BotPage } from "@/lib/content";
+import { hlsFor } from "@/lib/video";
+import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { localizedRoute, type Locale } from "@/lib/i18n/config";
 import { ogBase, pageAlternates } from "@/lib/seo";
@@ -218,22 +220,20 @@ export function BaleBotPage({ locale }: { locale: Locale }) {
               aria-hidden="true"
               className="absolute -inset-3 -z-10 rounded-[2.4rem] bg-linear-to-br from-brand/25 via-brand-soft to-secondary/25 blur-xl"
             />
-            <video
-              controls
-              preload="none"
-              playsInline
+            <VideoPlayer
+              src={video.src}
+              hls={hlsFor(video.src)}
+              poster={video.poster}
               width={1280}
               height={720}
-              poster={asset(video.poster)}
+              label={video.title}
               className="aspect-video w-full rounded-[2rem] border border-line bg-surface-2 shadow-card"
-              aria-label={video.title}
             >
-              <source src={asset(video.src)} type="video/mp4" />
               {t.bot.videoUnsupported}{" "}
               <a href={asset(video.src)} className="underline">
                 {t.bot.videoDownload}
               </a>
-            </video>
+            </VideoPlayer>
             <p className="mt-3 text-center text-sm text-ink-3">{video.duration}</p>
           </Reveal>
         </div>

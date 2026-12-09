@@ -3,6 +3,8 @@ import type { ComponentType } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { hlsFor } from "@/lib/video";
+import { VideoPlayer } from "@/components/ui/VideoPlayer";
 import { TEACHER_PLACEHOLDER_SLUG } from "@/lib/schemas";
 import {
   brandName,
@@ -18,7 +20,7 @@ import {
 import { getDictionary } from "@/lib/i18n/dictionaries";
 import { LOCALE_META, localizedRoute, type Locale } from "@/lib/i18n/config";
 import { ogBase, pageAlternates } from "@/lib/seo";
-import { absoluteUrl, asset } from "@/lib/url";
+import { absoluteUrl } from "@/lib/url";
 import { container, btnPrimary, btnSecondary, cardLift } from "@/components/ui/styles";
 import { Reveal, Stagger } from "@/components/motion/Reveal";
 import { CountUp } from "@/components/motion/CountUp";
@@ -438,16 +440,14 @@ export function TeacherPage({ locale, slug }: { locale: Locale; slug: string }) 
               {t.videoTitle}
             </Reveal>
             <Reveal className="mt-6 overflow-hidden rounded-card border border-line bg-ink shadow-lift">
-              <video
-                controls
-                preload="none"
-                playsInline
-                poster={asset(teacher.video.poster)}
+              <VideoPlayer
+                src={teacher.video.src}
+                hls={hlsFor(teacher.video.src)}
+                poster={teacher.video.poster}
                 className="aspect-video w-full bg-ink"
               >
-                <source src={asset(teacher.video.src)} type="video/mp4" />
                 {d.bot.videoUnsupported}
-              </video>
+              </VideoPlayer>
             </Reveal>
           </div>
         </section>

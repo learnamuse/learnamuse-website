@@ -15,9 +15,11 @@
     "images:unused": "node scripts/find-unused-images.mjs",
     "validate": "tsx scripts/validate-content.ts",
     "cert:add": "tsx scripts/add-certificate.ts",
-    "teacher": "tsx scripts/teacher.ts"
+    "teacher": "tsx scripts/teacher.ts",
+    "videos": "node scripts/encode-videos.mjs"
   },
   "dependencies": {
+    "hls.js": "^1.7.5",
     "next": "16.4.6",
     "qrcode": "1.5.4",
     "react": "19.3.0",
