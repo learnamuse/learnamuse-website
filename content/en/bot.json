@@ -107,10 +107,10 @@
   "video": {
     "eyebrow": "Intro video",
     "title": "Learnamuse in under two minutes",
-    "lead": "The Learnamuse green bear walks you through a learner's journey: from sign-up and payment to online classes, homework and a course certificate.",
-    "src": "/media/learnamuse-learner-intro.mp4",
-    "poster": "/media/learnamuse-learner-intro-poster.jpg",
-    "duration": "About 1:40, with sound and Persian subtitles"
+    "lead": "Lerni, the Learnamuse bear, gives a short tour of the website and Lerni Bot: from the home page and teachers page to starting in Bale, classes, homework and certificates.",
+    "src": "/media/learnamuse-website-intro-en.mp4",
+    "poster": "/media/learnamuse-website-intro-en-poster.jpg",
+    "duration": "About 1:16, with English narration and English subtitles"
   },
   "roles": {
     "eyebrow": "For every role",

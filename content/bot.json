@@ -107,10 +107,10 @@
   "video": {
     "eyebrow": "ویدئوی معرفی",
     "title": "لرناموز در کمتر از دو دقیقه",
-    "lead": "خرس سبز لرناموز مسیر یک آموزنده را نشان‌تان می‌دهد: از ثبت‌نام و پرداخت تا کلاس آنلاین، تکلیف و گواهی پایان دوره.",
-    "src": "/media/learnamuse-learner-intro.mp4",
-    "poster": "/media/learnamuse-learner-intro-poster.jpg",
-    "duration": "حدود ۱:۴۰ دقیقه، با صدا و زیرنویس فارسی"
+    "lead": "لرنی، خرس لرناموز، شما را در سایت و باتِ لرنی می‌گرداند: از صفحهٔ اصلی و آموزگاران تا شروع در بله، کلاس‌ها، تکلیف و گواهی.",
+    "src": "/media/learnamuse-website-intro-fa.mp4",
+    "poster": "/media/learnamuse-website-intro-fa-poster.jpg",
+    "duration": "حدود ۱:۲۳ دقیقه، با صدا و زیرنویس فارسی"
   },
   "roles": {
     "eyebrow": "برای هر نقش",
