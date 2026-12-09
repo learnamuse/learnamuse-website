@@ -14,7 +14,8 @@ import { Pause, Play } from "@/components/ui/icons";
  * - Phones (< 640 px) get `phoneSrc`, a 540p copy about half the size. Make one with:
  *     ffmpeg -i x.mp4 -vf "scale=-2:540,format=yuv420p" -c:v libx264 -profile:v main \
  *       -preset slow -crf 27 -g 48 -an -movflags +faststart x-540.mp4
- * - Data Saver on, or a 2G/3G-class connection: no autoplay; the poster stays and the
+ * - Data Saver on, or a 2G-class connection: no autoplay (not 3G: Chrome reports "3g" from round-trip time
+ *   alone, which also hits fast connections far from the CDN); the poster stays and the
  *   button can still start it.
  */
 export function FeatureVideo({
@@ -46,7 +47,7 @@ export function FeatureVideo({
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
       .connection;
-    const slow = !!conn && (conn.saveData === true || /(^|-)(2g|3g)$/.test(conn.effectiveType ?? ""));
+    const slow = !!conn && (conn.saveData === true || /(^|-)2g$/.test(conn.effectiveType ?? ""));
     if (reduce.matches || slow) userPaused.current = true;
     if (phoneSrc && window.matchMedia("(max-width: 639px)").matches) video.src = asset(phoneSrc);
 
