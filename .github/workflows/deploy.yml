@@ -60,6 +60,28 @@ jobs:
         with:
           path: out
 
+      # Second build with the .ir origin (canonical URLs, sitemap), published at learnamuse.ir
+      # via the learnamuse/learnamuse-website-ir repo (GitHub Pages allows one custom domain
+      # per repo). Runs after the .com artifact is uploaded and never blocks that deploy.
+      - name: Mirror to learnamuse.ir
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        env:
+          MIRROR_TOKEN: ${{ secrets.MIRROR_TOKEN }}
+          NEXT_PUBLIC_BASE_PATH: ""
+          NEXT_PUBLIC_SITE_URL: https://learnamuse.ir
+        run: |
+          if [ -z "$MIRROR_TOKEN" ]; then echo "::warning::MIRROR_TOKEN secret is not set; skipping the .ir mirror"; exit 0; fi
+          npm run build
+          cd out
+          echo "learnamuse.ir" > CNAME
+          touch .nojekyll
+          git init -q -b gh-pages
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "Mirror of ${GITHUB_REPOSITORY}@${GITHUB_SHA::7}"
+          git push -q -f "https://x-access-token:${MIRROR_TOKEN}@github.com/learnamuse/learnamuse-website-ir.git" gh-pages
+
   deploy:
     needs: build
     runs-on: ubuntu-latest
